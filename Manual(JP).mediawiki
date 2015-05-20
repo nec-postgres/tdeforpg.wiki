@@ -1,4 +1,4 @@
-## Trasparent Data Encryption for PostgreSQLとは
+== Transparent Data Encryption for PostgreSQLとは
 Transparent Data Encryption for PostgreSQL(以後TDE for PG)は
 PostgreSQL専用の暗号化ツールで、PostgreSQLデータベースサーバに
 暗号化データ型を追加します。
