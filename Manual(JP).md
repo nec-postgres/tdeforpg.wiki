@@ -461,24 +461,55 @@ PostgreSQLのスーパユーザ権限
 
 ## メッセージリファレンス
 
-|    エラーレベル    |    ログ番号    |    エラーメッセージ                                                  |    対象機能                                   |    出力条件                                                                                                                                            |
-|--------------------|----------------|----------------------------------------------------------------------|-----------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-|    INFO            |    I0001       |    re-encryption of table “スキーマ名”.”テーブル名” was started      |    cipher_key_regist                          |    再暗号化対象のテーブル処理開始時                                                                                                                    |
-|    INFO            |    I0002       |    re-encryption of table “スキーマ名”.”テーブル名” was completed    |    cipher_key_regist                          |    再暗号化対象のテーブル処理完了時                                                                                                                    |
-|    ERROR           |    E0001       |    log_statement must not be 'all'                                   |    pgtde_begin_session   cipher_key_regist    |    引数に暗号鍵を含むファンクション実行時に、必ずログが出力される設定（log_statement = 'all'）になっている場合                                         |
-|    ERROR           |    E0002       |    new cipher key is invalid                                         |    cipher_key_regist                          |    新しく登録する暗号鍵にNULLもしくは空文字が指定された場合                                                                                            |
-|    ERROR           |    E0003       |    invalid cipher algorithm "アルゴリズム名"                         |    cipher_key_regist                          |    指定した暗号アルゴリズムが'aes'、'bf'以外                                                                                                           |
-|    ERROR           |    E0008       |    current cipher key is not correct                                 |    cipher_key_regist                          |    暗号鍵を登録しようとしたテナントグループの現在の暗号鍵の指定が正しくない場合                                                                        |
-|    ERROR           |    E0009       |    too many encryption keys are exists in   cipher_key_table         |    cipher_key_regist                          |    登録された暗号化鍵が2個以上の場合                                                                                                                   |
-|    ERROR           |    E0012       |    cipher key is not correct                                         |    pgtde_begin_session                        |    引数に指定した暗号鍵が正しくない                                                                                                                    |
-|    ERROR           |    E0014       |    could not get data directory path                                 |    cipher_key_regist   cipher_key_backup      |    encrypt.backupが設定されて無いときに、PostgreSQLのデータディレクトリにバックアップファイルを格納するが、データディレクトリの取得に失敗した場合。    |
-|    ERROR           |    E0015       |    could not rename old backup file of cipher key                    |    cipher_key_regist   cipher_key_backup      |    暗号鍵テーブルのバックアップ時に、前回のバックアップファイルをリネームしようとしてエラー                                                            |
-|    ERROR           |    E0016       |    could not encrypt data, because key was not set                   |    暗号化データ型                             |    encrypt.enable = onの時に、pgtde_begin_sessionで暗号鍵をセットせずに暗号化データを格納した場合                                                      |
-|    ERROR           |    E0017       |    could not decrypt data, because key was not set                   |    暗号化データ型                             |    encrypt.enable = onの時に、pgtde_begin_sessionで暗号鍵をセットせずに暗号化データを参照した場合                                                      |
+### エラーレベル：INFO
+- ログ番号:I0001
+  - エラーメッセージ：re-encryption of table “スキーマ名”.”テーブル名” was started 
+  - 対象機能：cipher_key_regist
+  - 出力条件：再暗号化対象のテーブル処理開始時
+- ログ番号:I0002
+  - エラーメッセージ：re-encryption of table “スキーマ名”.”テーブル名” was completed
+  - 対象機能：cipher_key_regist
+  - 出力条件：再暗号化対象のテーブル処理完了時
 
- 
-
-
-
-
+### エラーレベル：ERROR
+- ログ番号:E0001
+  - エラーメッセージ：log_statement must not be 'all'
+  - 対象機能：pgtde_begin_session, cipher_key_regist
+  - 出力条件：引数に暗号鍵を含むファンクション実行時に、必ずログが出力される設定（log_statement = 'all'）になっている場合
+- ログ番号:E0002
+  - エラーメッセージ：new cipher key is invalid
+  - 対象機能：cipher_key_regist
+  - 出力条件：新しく登録する暗号鍵にNULLもしくは空文字が指定された場合
+- ログ番号:E0003
+  - エラーメッセージ：invalid cipher algorithm "アルゴリズム名"
+  - 対象機能： cipher_key_regist
+  - 出力条件：指定した暗号アルゴリズムが'aes'、'bf'以外
+- ログ番号:E0008
+  - エラーメッセージ：current cipher key is not correct
+  - 対象機能：cipher_key_regist
+  - 出力条件：暗号鍵を登録しようとしたテナントグループの現在の暗号鍵の指定が正しくない場合
+- ログ番号:E0009
+  - エラーメッセージ：too many encryption keys are exists in   cipher_key_table
+  - 対象機能：cipher_key_regist
+  - 出力条件：登録された暗号化鍵が2個以上の場合
+- ログ番号:E0012
+  - エラーメッセージ：cipher key is not correct
+  - 対象機能：pgtde_begin_session
+  - 出力条件：引数に指定した暗号鍵が正しくない 
+- ログ番号:E0014
+  - エラーメッセージ：could not get data directory path
+  - 対象機能：cipher_key_regist, cipher_key_backup
+  - 出力条件：encrypt.backupが設定されて無いときに、PostgreSQLのデータディレクトリにバックアップファイルを格納するが、データディレクトリの取得に失敗した場合
+- ログ番号:E0015
+  - エラーメッセージ：could not rename old backup file of cipher key
+  - 対象機能：cipher_key_regist, cipher_key_backup
+  - 出力条件：暗号鍵テーブルのバックアップ時に、前回のバックアップファイルをリネームしようとしてエラー
+- ログ番号:E0016
+  - エラーメッセージ：could not encrypt data, because key was not set
+  - 対象機能：暗号化データ型
+  - 出力条件：encrypt.enable = onの時に、pgtde_begin_sessionで暗号鍵をセットせずに暗号化データを格納した場合
+- ログ番号:E0017
+  - エラーメッセージ：could not decrypt data, because key was not set
+  - 対象機能：暗号化データ型
+  - 出力条件： encrypt.enable = onの時に、pgtde_begin_sessionで暗号鍵をセットせずに暗号化データを参照した場合
 
