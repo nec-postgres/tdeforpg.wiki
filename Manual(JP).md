@@ -51,8 +51,8 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 ## 稼働環境
 Transparent Data Encryption for PostgreSQL Free Edition以下の環境で動作テストをしています。
-PostgreSQL 9.3
-Redhat Linux Enterprise Linux 6.5
+- PostgreSQL 9.3
+- Redhat Linux Enterprise Linux 6.5
 
 なお、Transparent Data Encryption for PostgreSQL Free Editionを利用するめには
 psqlをインストールしている必要があります。
@@ -131,7 +131,7 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
 
 暗号化データ型として「ENCRYPT_TEXT 」「ENCRYPT_BYTEA」を提供します。「ENCRYPT_TEXT」はテキスト型データを透過的に暗号化処理するデータ型であり、「ENCRYPT_BYTEA」はバイナリ型データを透過的に暗号化処理するデータ型になります。
 
-ENCRYPT_TEXT 型の列に対してTEXT 型以外の文字列型のデータを挿入する場合、明示的にキャストをする必要があります。また、ENCRYPT_TEXT 型に対するデータの挿入時に、ビット文字列定数(B'01'など)や数値定数(10 など)を指定することはできません。
+ENCRYPT_TEXT 型の列に対してTEXT 型以外の文字列型のデータを挿入する場合、明示的にTEXT型にキャストをする必要があります。また、ENCRYPT_TEXT 型に対するデータの挿入時に、ビット文字列定数(B'01'など)や数値定数(10 など)を指定することはできません。
 
 
 |   データ型名  |              概要              |
@@ -140,8 +140,8 @@ ENCRYPT_TEXT 型の列に対してTEXT 型以外の文字列型のデータを�
 | ENCRYPT_BYTEA | 暗号/復号化されるBYTEA型データ |
 
 
-### 暗号化データの
-[COPY文](https://www.postgresql.jp/document/9.3/html/sql-copy.html)でデータを入出力するとき、BINARY形式を利用しら、暗号化されたままデータを入出力することができます。
+### COPY文を利用した暗号化データの入出力
+[COPY文](https://www.postgresql.jp/document/9.3/html/sql-copy.html)でデータを入出力するとき、BINARY形式を利用することで、暗号化されたままデータを入出力することができます。
 
 - 注意事項
 COPY文で暗号化されたデータをBINARY形式で出力したあと、暗号鍵を更新すると、出力したデータをテーブルに戻しても暗号鍵が不一致するため、データを正しく読み込むことができません。
