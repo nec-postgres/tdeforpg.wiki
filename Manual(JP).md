@@ -230,7 +230,7 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
 
 #### 接続情報
 - port : PostgreSQLサーバに接続するポート番号
-- user name : PostgreSQLのユーザ名
+- user name : 暗号鍵を登録･更新するデータベースの全てのテーブルに対して参照、更新、削除権限があるPostgreSQLのユーザ名
 - password : PostgreSQLのパスワード
 - database name : 新しい暗号鍵を登録･更新するデータベース名
 
