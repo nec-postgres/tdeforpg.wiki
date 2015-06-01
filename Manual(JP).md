@@ -252,15 +252,10 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
     Please enter database server port to connect : 5432
     Please enter database user name to connect : postgres
     Please enter password for authentication :
-    Please enter database name to connect : ^C
-    [jung@funen bin]$ sh cipher_key_regist.sh /usr/local/pgsql/
-    === Database connection information ===
-    Please enter database server port to connect : 5432
-    Please enter database user name to connect : postgres
-    Please enter password for authentication :
     Please enter database name to connect : postgres
     === Regist new cipher key ===
     Please enter the new cipher key :
+    Please retype the new cipher key :
     Please enter the algorithm for new cipher key : aes
 
     Are you sure to register new cipher key(y/n) : y
@@ -272,35 +267,40 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
 
 
 暗号鍵の更新およびデータの再暗号化
+   $ sh cipher_key_regist.sh /usr/local/pgsql/
+   === Database connection information ===
+   Please enter database server port to connect : 5432
+   Please enter database user name to connect : postgre
+   Please enter password for authentication :
+   [jung@funen bin]$ sh cipher_key_regist.sh /usr/local/pgsql/
+   === Database connection information ===
+   Please enter database server port to connect : 5432
+   Please enter database user name to connect : postgres
+   Please enter password for authentication :
+   Please enter database name to connect : postgres
+   === Regist new cipher key ===
+   Please enter the current cipher key :
+   Please enter the new cipher key :
+   Please retype the new cipher key :
+   Please enter the algorithm for new cipher key : aes
 
-    $ sh cipher_key_regist.sh /usr/local/pgsql/
-    === Database connection information ===
-    Please enter database server port to connect : 5432
-    Please enter database user name to connect : postgres
-    Please enter password for authentication :
-    Please enter database name to connect : postgres
-    === Regist new cipher key ===
-    Please enter the current cipher key :
-    Please enter the new cipher key :
-    Please enter the algorithm for new cipher key : aes
-
-    Are you sure to register new cipher key(y/n) : y
-    INFO:  TDE-I0001 re-encryption of table "public"."bin_enc" was started(01)
-    CONTEXT:  SQL statement "SELECT cipher_key_reencrypt_data(current_cipher_key, current_cipher_algorithm, cipher_key)"
-    PL/pgSQL function cipher_key_regist(text,text,text) line 65 at PERFORM
-    INFO:  TDE-I0002 re-encryption of table "public"."bin_enc" was completed(01)
-    CONTEXT:  SQL statement "SELECT cipher_key_reencrypt_data(current_cipher_key, current_cipher_algorithm, cipher_key)"
-    PL/pgSQL function cipher_key_regist(text,text,text) line 65 at PERFORM
-    INFO:  TDE-I0001 re-encryption of table "public"."txt_enc" was started(01)
-    CONTEXT:  SQL statement "SELECT cipher_key_reencrypt_data(current_cipher_key, current_cipher_algorithm, cipher_key)"
-    PL/pgSQL function cipher_key_regist(text,text,text) line 65 at PERFORM
-    INFO:  TDE-I0002 re-encryption of table "public"."txt_enc" was completed(01)
-    CONTEXT:  SQL statement "SELECT cipher_key_reencrypt_data(current_cipher_key, current_cipher_algorithm, cipher_key)"
-    PL/pgSQL function cipher_key_regist(text,text,text) line 65 at PERFORM
-     cipher_key_regist
-    -------------------
-                     1
-    (1 row)
+   Are you sure to register new cipher key(y/n) : y
+   INFO:  TDE-I0001 re-encryption of table "public"."bin_enc" was started(01)
+   CONTEXT:  SQL statement "SELECT cipher_key_reencrypt_data(current_cipher_key, current_cipher_algorithm, cipher_key)"
+   PL/pgSQL function cipher_key_regist(text,text,text) line 65 at PERFORM
+   INFO:  TDE-I0002 re-encryption of table "public"."bin_enc" was completed(01)
+   CONTEXT:  SQL statement "SELECT cipher_key_reencrypt_data(current_cipher_key, current_cipher_algorithm, cipher_key)"
+   PL/pgSQL function cipher_key_regist(text,text,text) line 65 at PERFORM
+   INFO:  TDE-I0001 re-encryption of table "public"."txt_enc" was started(01)
+   CONTEXT:  SQL statement "SELECT cipher_key_reencrypt_data(current_cipher_key, current_cipher_algorithm, cipher_key)"
+   PL/pgSQL function cipher_key_regist(text,text,text) line 65 at PERFORM
+   INFO:  TDE-I0002 re-encryption of table "public"."txt_enc" was completed(01)
+   CONTEXT:  SQL statement "SELECT cipher_key_reencrypt_data(current_cipher_key, current_cipher_algorithm, cipher_key)"
+   PL/pgSQL function cipher_key_regist(text,text,text) line 65 at PERFORM
+    cipher_key_enable_log
+   -----------------------
+    t
+   (1 row)
 
 ## ファンクションリファレンス
 
