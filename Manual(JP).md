@@ -267,6 +267,7 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
 
 
 暗号鍵の更新およびデータの再暗号化
+
     $ sh cipher_key_regist.sh /usr/local/pgsql/
     === Database connection information ===
     Please enter database server port to connect : 5432
