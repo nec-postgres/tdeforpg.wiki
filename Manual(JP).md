@@ -445,6 +445,7 @@ cipher_key_backup()
 - パラメータ名 : encrypt.backup
 - 設定値 : バックアップファイルの保存先ディレクトリパスを指定します。絶対パスで指定してください。指定したディレクトリにはPostgreSQLの起動ユーザにファイル書き込み可能な権限が必要になります。空文字の場合は$PGDATAディレクトリにバックアップファイルが出力されます。
 - 実行例 : 「/backup」にバックアップファイル出力先を変更します。
+
 `SET encrypt.backup TO '/backup'`
 
 #### 引数
@@ -480,6 +481,7 @@ PostgreSQLのスーパユーザ権限
   - エラーメッセージ：log_statement must not be 'all'
   - 対象機能：pgtde_begin_session, cipher_key_regist
   - 出力条件：引数に暗号鍵を含むファンクション実行時に、必ずログが出力される設定（log_statement = 'all'）になっている場合
+  - 対象方法:[ログ出力先無効化](#ログ出力先無効化)を実行してください
 - ログ番号:E0002
   - エラーメッセージ：new cipher key is invalid
   - 対象機能：cipher_key_regist
@@ -493,7 +495,7 @@ PostgreSQLのスーパユーザ権限
   - 対象機能：cipher_key_regist
   - 出力条件：暗号鍵を登録しようとしたテナントグループの現在の暗号鍵の指定が正しくない場合
 - ログ番号:E0009
-  - エラーメッセージ：too many encryption keys are exists in   cipher_key_table
+  - エラーメッセージ：too many encryption keys are exists in cipher_key_table
   - 対象機能：cipher_key_regist
   - 出力条件：登録された暗号化鍵が2個以上の場合
 - ログ番号:E0012
@@ -504,10 +506,12 @@ PostgreSQLのスーパユーザ権限
   - エラーメッセージ：could not get data directory path
   - 対象機能：cipher_key_regist, cipher_key_backup
   - 出力条件：encrypt.backupが設定されて無いときに、PostgreSQLのデータディレクトリにバックアップファイルを格納するが、データディレクトリの取得に失敗した場合
+  - 対処法:[バックアップファイル出力先設定](#バックアップファイル出力先設定)を行ってください
 - ログ番号:E0015
   - エラーメッセージ：could not rename old backup file of cipher key
   - 対象機能：cipher_key_regist, cipher_key_backup
   - 出力条件：暗号鍵テーブルのバックアップ時に、前回のバックアップファイルをリネームしようとしてエラー
+  - 対処法:[バックアップファイル出力先設定](#バックアップファイル出力先設定)で指定したディレクトリにはPostgreSQLの起動ユーザにファイル書き込み可能な権限が必要になります
 - ログ番号:E0016
   - エラーメッセージ：could not encrypt data, because key was not set
   - 対象機能：暗号化データ型
