@@ -69,9 +69,9 @@ psqlをインストールしている必要があります。
 ### 環境設定
 以下の環境変数を設定してください。
 
-    $ export $PGSRC = <PostgreSQLのソースコードのディレクトリ>
-    $ export $PGHOME = <PostgreSQLがインストールされたディレクトリ>
-    $ export $TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
+    $ export PGSRC = <PostgreSQLのソースコードのディレクトリ>
+    $ export PGHOME = <PostgreSQLがインストールされたディレクトリ>
+    $ export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
 
 ### pgcryptoのインストール
 Transparent Data Encryption for PostgreSQLを利用するためにははpgcryptoをインストールする必要があります。
