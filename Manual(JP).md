@@ -271,11 +271,6 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
     $ sh cipher_key_regist.sh /usr/local/pgsql/
     === Database connection information ===
     Please enter database server port to connect : 5432
-    Please enter database user name to connect : postgre
-    Please enter password for authentication :
-    [jung@funen bin]$ sh cipher_key_regist.sh /usr/local/pgsql/
-    === Database connection information ===
-    Please enter database server port to connect : 5432
     Please enter database user name to connect : postgres
     Please enter password for authentication :
     Please enter database name to connect : postgres
