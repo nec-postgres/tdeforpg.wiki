@@ -481,7 +481,7 @@ PostgreSQLのスーパユーザ権限
   - エラーメッセージ：log_statement must not be 'all'
   - 対象機能：pgtde_begin_session, cipher_key_regist
   - 出力条件：引数に暗号鍵を含むファンクション実行時に、必ずログが出力される設定（log_statement = 'all'）になっている場合
-  - 対象方法:[ログ出力先無効化](#ログ出力先無効化)を実行してください
+  - 対象方法:[ログ出力無効化](#ログ出力無効化)を実行してください
 - ログ番号:E0002
   - エラーメッセージ：new cipher key is invalid
   - 対象機能：cipher_key_regist
