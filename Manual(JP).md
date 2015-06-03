@@ -445,8 +445,7 @@ cipher_key_backup()
 - パラメータ名 : encrypt.backup
 - 設定値 : バックアップファイルの保存先ディレクトリパスを指定します。絶対パスで指定してください。指定したディレクトリにはPostgreSQLの起動ユーザにファイル書き込み可能な権限が必要になります。空文字の場合は$PGDATAディレクトリにバックアップファイルが出力されます。
 - 実行例 : 「/backup」にバックアップファイル出力先を変更します。
-
-    SET encrypt.backup TO '/backup'
+`SET encrypt.backup TO '/backup'`
 
 #### 引数
 - なし
