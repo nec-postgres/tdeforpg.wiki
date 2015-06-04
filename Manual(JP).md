@@ -528,25 +528,25 @@ PostgreSQLのスーパユーザ権限
 #### サンプルテーブル
 サンプルテーブルを作成します。以下の「SampleTable.sql」で示すテーブル定義ファイルを作成し、psqlコマンドの「-f」パラメータに作成したファイルを指定して実行してください。
 
-- SampleTable.sql
+##### SampleTable.sql
 
-   --Employeeテーブル作成
-   CREATE TABLE Employee(
+    --Employeeテーブル作成
+    CREATE TABLE Employee(
      EmployeeID Integer PRIMARY KEY,
      Name TEXT,
      Address ENCRYPT_TEXT,
      TelephoneNumber ENCRYPT_TEXT
-   );
+    );
 
 #### サンプルデータ
 サンプルテーブルにサンプルデータを挿入します。以下の「DataModelA.sql」で示すデータ挿入スクリプトファイルを作成し、psqlコマンドの「-f」パラメータに作成したファイルを指定して実行してください。なお、「cipherkey」には、データベースに設定した最新の暗号鍵を指定してください。
 
-- DataModelA.sql
+##### DataModelA.sql
 
     --ログ出力無効化
     select cipher_key_disable_log();
     --セッション開始
-    select pgmt_begin_session('cipherkey');
+    select pgtde_begin_session('cipherkey');
     --ログ出力有効化
     select cipher_key_enable_log ();
     --サンプルデータ挿入
@@ -563,12 +563,12 @@ PostgreSQLのスーパユーザ権限
     insert into Employee values(11,'従業員11','山口','003-0002-0005');
     insert into Employee values(12,'従業員12','徳島','003-0002-0006');
     --セッション終了
-    select pgmt_end_session();
+    select pgtde_end_session();
 
 #### データ検索
 「host」、「port」、「databaseName」、「userName」、「password」については、それぞれの環境の値を指定してください。また、「cipherkey」にはデータベースで使用している最新の暗号鍵を指定してください。
 
-- サンプルコード
+##### サンプルコード
 
     import java.sql.*;
     public class PgTdeSample {
@@ -584,7 +584,7 @@ PostgreSQLのスーパユーザ権限
     			//ログ出力無効化
     			stmt.executeQuery("select cipher_key_disable_log()");
     			//セッション開始
-    			stmt.executeQuery("select pgmt_begin_session('cipherkey')");
+    			stmt.executeQuery("select pgtde_begin_session('cipherkey')");
     			//ログ出力有効化
     			stmt.executeQuery("select cipher_key_enable_log()");
     			//データの検索をする
@@ -600,7 +600,7 @@ PostgreSQLのスーパユーザ権限
     			}
     			rs.close();
     			//アクセスを終了する。
-    			stmt.executeQuery("select pgmt_end_session()");
+    			stmt.executeQuery("select pgtde_end_session()");
     			stmt.close();
     			conn.close();
     		}catch(Exception e){
@@ -610,17 +610,18 @@ PostgreSQLのスーパユーザ権限
     	}
     }
 
-- 検索結果
+##### 検索結果
 
-    1 , 従業員1 , 滋賀 , 003-0001-0001
-    2 , 従業員2 , 京都 , 003-0001-0002
-    3 , 従業員3 , 大阪 , 003-0001-0003
-    4 , 従業員4 , 兵庫 , 003-0001-0004
-    5 , 従業員5 , 奈良 , 003-0001-0005
-    6 , 従業員6 , 和歌山 , 003-0001-0006
-    7 , 従業員7 , 鳥取 , 003-0002-0001
-    8 , 従業員8 , 島根 , 003-0002-0002
-    9 , 従業員9 , 岡山 , 003-0002-0003
-    10 , 従業員10 , 広島 , 003-0002-0004
-    11 , 従業員11 , 山口 , 003-0002-0005
-    12 , 従業員12 , 徳島 , 003-0002-0006
+
+	1 , 従業員1 , 滋賀 , 003-0001-0001
+	2 , 従業員2 , 京都 , 003-0001-0002
+	3 , 従業員3 , 大阪 , 003-0001-0003
+	4 , 従業員4 , 兵庫 , 003-0001-0004
+	5 , 従業員5 , 奈良 , 003-0001-0005
+	6 , 従業員6 , 和歌山 , 003-0001-0006
+	7 , 従業員7 , 鳥取 , 003-0002-0001
+	8 , 従業員8 , 島根 , 003-0002-0002
+	9 , 従業員9 , 岡山 , 003-0002-0003
+	10 , 従業員10 , 広島 , 003-0002-0004
+	11 , 従業員11 , 山口 , 003-0002-0005
+	12 , 従業員12 , 徳島 , 003-0002-0006
