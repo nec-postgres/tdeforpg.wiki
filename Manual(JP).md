@@ -75,7 +75,7 @@ psqlをインストールしている必要があります。
     $ export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
 
 ### pgcryptoのインストール
-Transparent Data Encryption for PostgreSQLを利用するためにははpgcryptoをインストールする必要があります。
+Transparent Data Encryption for PostgreSQLを利用するためにはpgcryptoをインストールする必要があります。
 既にインストールしている場合はこのステップをスキップしてください。
 
     $ cd $PGSRC/contrib/pgcrypto
