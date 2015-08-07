@@ -45,6 +45,7 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 ##目次
 - [稼働環境](#稼働環境)
 - [インストール手順](#インストール手順)
+- [旧バージョンからのアップグレード](#旧バージョンからのアップグレード)
 - [運用](#運用)
 - [コマンドリファレンス](#コマンドリファレンス)
 - [ファンクションリファレンス](#ファンクションリファレンス)
@@ -121,6 +122,7 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
     Please enter database user name to connect : <user_name>
     Please enter password for authentication : <password>
     Please enter database name to connect : <db_name>
+
 
 ## 旧バージョンからのアップグレード
 旧バージョンの透過的暗号化機能のアップグレードにデータのマイグレーションが必要な場合は、PostgreSQL の標準機能であるpg_dump/pg_restore コマンドを利用して、暗号化されたデータを旧バージョンで使用していたデータベースから新バージョンで使用するデータベースに移行してください。
