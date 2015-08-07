@@ -122,6 +122,85 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
     Please enter password for authentication : <password>
     Please enter database name to connect : <db_name>
 
+## 旧バージョンからのアップグレード
+旧バージョンの透過的暗号化機能のアップグレードにデータのマイグレーションが必要な場合は、PostgreSQL の標準機能であるpg_dump/pg_restore コマンドを利用して、暗号化されたデータを旧バージョンで使用していたデータベースから新バージョンで使用するデータベースに移行してください。
+
+以下に透過的暗号化機能のアップグレード手順を示します。
+
+- 注意事項
+移行前には必ず$PGDATAディレクトリのファイルシステムレベルのバックアップ(物理バックアップ)を作成してください。
+
+### 環境設定
+以下の環境変数を設定してください。
+export PGHOME = <PostgreSQLがインストールされたディレクトリ> 
+export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
+
+### 旧バージョンのDBに対するpg_dumpコマンドによるダンプファイル取得
+以下のコマンド例を参考にし、対象のデータベースに対してpg_dump を実行します。<dump_file>には出力先ダンプファイル名を、<database>にはバックアップ対象データベース名を指定してください。pg_dump 実行前にPGOPTIONS 環境変数でencrypt.enableパラメータをoffにすることでユーザデータを暗号化したままの状態でバックアップすることが可能です。
+
+    $ PGOPTIONS="-c encrypt.enable=off" pg_dump -f <dump_file> -Fc <database>
+
+
+### ダンプファイルからリストアリストを作成
+ダンプファイルには旧バージョンの透過的暗号化機能への設定が含まれているため、正しくバージョンアップができません。 そこで、旧バージョンの透過的暗号化機能への設定を除いたユーザデータのみをリストアする為のリストアリストを作成します。以下の手順を用いて作成してください。<>でくぐられた各変数の意味は以下になります。
+<dumplist_file> : ダンプファイルに含まれている情報リストの出力先
+<database> : バックアップしたデータベース名
+<tdeoperator_list_file> : 透過的暗号化機能のオペレータ情報をの出力先
+<restorelist_file> : ダンプファイルに含まれている情報リストから透過的暗号化機能を除いたリストの出力先
+
+    $ pg_restore -l <> > <dumplist_file>
+    $ psql -F ' ' -d <database>  << EOF | grep -E [0-9]+ > <tdeoperator_list_file>
+      \t
+      \a
+      SELECT a.oid, 'OPERATOR', c.nspname , oprname, rolname
+      FROM   pg_operator a JOIN pg_authid b    ON a.oprowner=b.oid
+                           JOIN pg_namespace c ON  c.oid=a.oprnamespace
+      WHERE  a.oprcode in (select oid from pg_proc where probin like '%data_encryption.so');
+      EOF
+    $ grep -v -f $TDEHOME/SOURCES/lib/upgrade/installed_list_fe_v1_0.txt -f <tdeoperator_list_file> <dumplist_file> > <restorelist_file>
+
+
+### Transparent Data Encryption 旧バージョンのアンインストール
+セットアップスクリプトファイルを実行して、旧バージョンの透過的暗号化機能を無効化します。
+
+    $ sh $TDEHOME/SOURCES/bin/cipher_setup.sh $PGHOME
+    Transparent data encryption feature setup script
+    Please select from the setup menu below
+    Transparent data encryption feature setup menu
+    1: activate  the transparent data encryption feature
+    2: inactivate the transparent data encryption feature
+    select menu [1 - 2] > 2
+    Please enter database server port to connect : <port_number>
+    Please enter database user name to connect : <user_name>
+    Please enter password for authentication : <password>
+    Please enter database name to connect : <database>
+    INFO: The transparent data encryption feature has been inactivated
+
+
+### 古いデータベースを削除
+バックアップが終わったデータベースを削除してください。
+
+    $ dropdb <database>
+
+### 元の名前のデータベースを作成
+リストア対象のPostgreSQLに透過的暗号化機能用データベースを作成してください。
+
+    $ createdb <database>
+
+
+### 旧バージョン透過的暗号化機能のライブラリファイルを削除
+
+    $ sudo rm /usr/lib64/data_encryption.so
+
+### Transparent Data Encryption 新バージョンのインストール
+新バージョンの透過的暗号化機能をインストールしてください。インストール手順については[インストール手順](#インストール手順)を参考にしてください。
+
+### pg_restore コマンドによるダンプファイルのリストア
+以下のコマンド例を参考にし、対象DB に対してバックアップファイルをpg_restore を使用してリストアします。オプションなしでリストアを実行するとpublic スキーマに定義された新バージョンの透過的暗号化機能と競合してエラー
+が発生するため、2で作成したリストアリストを利用してリストアを実行してください。
+
+    $ PGOPTIONS="-c encrypt.enable=off" pg_restore -d <new_database> -L <restorelist_file> -e <dump_file>
+
 
 ## 運用
 
