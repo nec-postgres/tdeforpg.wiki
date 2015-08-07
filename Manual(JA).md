@@ -50,6 +50,7 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 - [コマンドリファレンス](#コマンドリファレンス)
 - [ファンクションリファレンス](#ファンクションリファレンス)
 - [開発サンプル](#開発サンプル)
+- [リリースノート](#リリースノート)
 
 ## 稼働環境
 Transparent Data Encryption for PostgreSQL Free Edition以下の環境で動作テストをしています。
@@ -730,3 +731,17 @@ PostgreSQLのスーパユーザ権限
 	10 , 従業員10 , 広島 , 003-0002-0004
 	11 , 従業員11 , 山口 , 003-0002-0005
 	12 , 従業員12 , 徳島 , 003-0002-0006
+
+## リリースノート
+### release V1.1.0.0
+
+#### 本リリースの変更点は以下になります。
+ - ENCRYPT_TEXT型のcategoryをTEXT型と同じ'S'に変更し、TEXT型と同等なキャストが出来るように修正しました。これにより
+     ENCRYPT_TEXT型で'||'オペレータを使えない問題、tsquery, tsvectorにキャスト出来ない問題が解決されました。
+ - TEXT型からENCRYPT_TEXT型へのキャストをAS ASSIGNMENTに変更しました。
+ - search_pathにpublic以外が設定されたとき、pgtde_begin_session/pgtde_end_session関数が失敗する問題を修正
+ - 関数変動性の見直しました。これによりSQL実行時に動くオプティマイザへの影響をより良くしています。
+ - 暗号化セッション終了時に暗号鍵がメモリ上に残留する可能性がある問題を修正しました。
+
+#### V1.1.0.0へのマイグレーション
+- pg_dump, pg_restoreを利用したデータマイグレーションが必要です。詳細の手順はwikiのマニュアルまたはUPGRADE-GUIDE.TXTを参照してください。
