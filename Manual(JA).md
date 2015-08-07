@@ -128,12 +128,13 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
 以下に透過的暗号化機能のアップグレード手順を示します。
 
 - 注意事項
-移行前には必ず$PGDATAディレクトリのファイルシステムレベルのバックアップ(物理バックアップ)を作成してください。
+ - 移行前には必ず$PGDATAディレクトリのファイルシステムレベルのバックアップ(物理バックアップ)を作成してください。
 
 ### 環境設定
 以下の環境変数を設定してください。
-export PGHOME = <PostgreSQLがインストールされたディレクトリ> 
-export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
+
+    export PGHOME = <PostgreSQLがインストールされたディレクトリ> 
+    export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
 
 ### 旧バージョンのDBに対するpg_dumpコマンドによるダンプファイル取得
 以下のコマンド例を参考にし、対象のデータベースに対してpg_dump を実行します。<dump_file>には出力先ダンプファイル名を、<database>にはバックアップ対象データベース名を指定してください。pg_dump 実行前にPGOPTIONS 環境変数でencrypt.enableパラメータをoffにすることでユーザデータを暗号化したままの状態でバックアップすることが可能です。
