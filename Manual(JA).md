@@ -92,6 +92,8 @@ Transparent Data Encryption for PostgreSQLを利用するためにはpgcryptoを
 
 ### Transparent Data Encryption for PostgreSQLのビルド
 Transparent Data Encryption for PostgreSQLのソースコードをビルドします。
+ビルドに成功するとTDEHOME/SOURCES/data_encryption/93/ディレクトリにdata_encryption93.so.<version>が生成されます。
+ここで<version>はTransparent Data Encryption for PostgreSQLのバージョン番号です。
 
     $ sudo ln -s $PGHOME/lib/pgcrypto.so /usr/lib64/libpgcrypto.so
     $ cd $PGSRC
