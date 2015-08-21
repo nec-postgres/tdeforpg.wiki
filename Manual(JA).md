@@ -105,7 +105,7 @@ Transparent Data Encryption for PostgreSQLのソースコードをビルドし�
 ライブラリファイルのシンボリックリンクファイルをlib64に生成し、
 PostgreSQLサーバを立ち上げるとき読み込むようにします。
 
-    $ sudo ln -s $TDEHOME/SOURCES/data_encryption/93/data_encryption93.so /usr/lib64/data_encryption.so
+    $ sudo ln -s $TDEHOME/SOURCES/data_encryption/93/data_encryption93.so.<version> /usr/lib64/data_encryption.so
     $ vim $PGDATA/postgresql.conf  # add shared_preload_libraries to postgresql.conf
     shared_preload_libraries='/usr/lib64/data_encryption.so'
     $ pg_ctl restart
