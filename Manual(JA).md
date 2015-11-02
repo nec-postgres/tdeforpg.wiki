@@ -244,7 +244,7 @@ ENCRYPT_TEXT 型の列に対してTEXT 型以外の文字列型のデータを�
 
 | 暗号化アルゴリズム名 |             概要             |            暗号化後データサイズ            |
 |:--------------------:|:----------------------------:|:------------------------------------------:|
-| aes （AES128)        | AES128で暗号化を行います。   | ( ( <元データサイズ> / 16 ) + 1 ) * 16 + 2 |
+| aes （Rijndael-128)        | AESで暗号化を行います。   | ( ( <元データサイズ> / 16 ) + 1 ) * 16 + 2 |
 | bf （Blowfish)       | Blowfishで暗号化を行います。 | ( ( <元データサイズ> / 8 ) + 1 ) * 8 + 2   |
 
 
@@ -683,59 +683,59 @@ PostgreSQLのスーパユーザ権限
 
     import java.sql.*;
     public class PgTdeSample {
-    	public static void main(String[] args) {
-    		Connection conn = null;
-    		Statement stmt = null;
-    		ResultSet rs = null;
-    		try{
-    			conn = DriverManager.getConnection(
-    					"jdbc:postgresql://host:port/databaseName",
-    					"userName", "password");
-    			stmt = conn.createStatement();
-    			//ログ出力無効化
-    			stmt.executeQuery("select cipher_key_disable_log()");
-    			//セッション開始
-    			stmt.executeQuery("select pgtde_begin_session('cipherkey')");
-    			//ログ出力有効化
-    			stmt.executeQuery("select cipher_key_enable_log()");
-    			//データの検索をする
-    			rs = stmt.executeQuery("select * from Employee");
-    			Integer count = rs.getMetaData().getColumnCount();
-    			while( rs.next() ){
-    				for( int i = 1 ; i <= count ; i++ ){
-    					System.out.print( rs.getObject(i) );
-    					if( i != count )
-    						System.out.print(" , ");
-    				}
-    				System.out.println();
-    			}
-    			rs.close();
-    			//アクセスを終了する。
-    			stmt.executeQuery("select pgtde_end_session()");
-    			stmt.close();
-    			conn.close();
-    		}catch(Exception e){
-    			// 例外処理
-    			System.err.println(e.getMessage());
-    		}
-    	}
+        public static void main(String[] args) {
+            Connection conn = null;
+            Statement stmt = null;
+            ResultSet rs = null;
+            try{
+                conn = DriverManager.getConnection(
+                        "jdbc:postgresql://host:port/databaseName",
+                        "userName", "password");
+                stmt = conn.createStatement();
+                //ログ出力無効化
+                stmt.executeQuery("select cipher_key_disable_log()");
+                //セッション開始
+                stmt.executeQuery("select pgtde_begin_session('cipherkey')");
+                //ログ出力有効化
+                stmt.executeQuery("select cipher_key_enable_log()");
+                //データの検索をする
+                rs = stmt.executeQuery("select * from Employee");
+                Integer count = rs.getMetaData().getColumnCount();
+                while( rs.next() ){
+                    for( int i = 1 ; i <= count ; i++ ){
+                        System.out.print( rs.getObject(i) );
+                        if( i != count )
+                            System.out.print(" , ");
+                    }
+                    System.out.println();
+                }
+                rs.close();
+                //アクセスを終了する。
+                stmt.executeQuery("select pgtde_end_session()");
+                stmt.close();
+                conn.close();
+            }catch(Exception e){
+                // 例外処理
+                System.err.println(e.getMessage());
+            }
+        }
     }
 
 ##### 検索結果
 
 
-	1 , 従業員1 , 滋賀 , 003-0001-0001
-	2 , 従業員2 , 京都 , 003-0001-0002
-	3 , 従業員3 , 大阪 , 003-0001-0003
-	4 , 従業員4 , 兵庫 , 003-0001-0004
-	5 , 従業員5 , 奈良 , 003-0001-0005
-	6 , 従業員6 , 和歌山 , 003-0001-0006
-	7 , 従業員7 , 鳥取 , 003-0002-0001
-	8 , 従業員8 , 島根 , 003-0002-0002
-	9 , 従業員9 , 岡山 , 003-0002-0003
-	10 , 従業員10 , 広島 , 003-0002-0004
-	11 , 従業員11 , 山口 , 003-0002-0005
-	12 , 従業員12 , 徳島 , 003-0002-0006
+    1 , 従業員1 , 滋賀 , 003-0001-0001
+    2 , 従業員2 , 京都 , 003-0001-0002
+    3 , 従業員3 , 大阪 , 003-0001-0003
+    4 , 従業員4 , 兵庫 , 003-0001-0004
+    5 , 従業員5 , 奈良 , 003-0001-0005
+    6 , 従業員6 , 和歌山 , 003-0001-0006
+    7 , 従業員7 , 鳥取 , 003-0002-0001
+    8 , 従業員8 , 島根 , 003-0002-0002
+    9 , 従業員9 , 岡山 , 003-0002-0003
+    10 , 従業員10 , 広島 , 003-0002-0004
+    11 , 従業員11 , 山口 , 003-0002-0005
+    12 , 従業員12 , 徳島 , 003-0002-0006
 
 ## 注意制限事項
 
