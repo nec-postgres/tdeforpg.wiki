@@ -55,7 +55,7 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 ## 稼働環境
 Transparent Data Encryption for PostgreSQL Free Edition以下の環境で動作テストをしています。
-- PostgreSQL 9.3 または 9.4
+- PostgreSQL 9.3
 - Redhat Linux Enterprise Linux 6.5
 
 なお、Transparent Data Encryption for PostgreSQL Free Editionを利用するためには
