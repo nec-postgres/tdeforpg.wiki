@@ -55,7 +55,7 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 ## 稼働環境
 Transparent Data Encryption for PostgreSQL Free Edition以下の環境で動作テストをしています。
-- PostgreSQL 9.3
+- PostgreSQL 9.3 または 9.4
 - Redhat Linux Enterprise Linux 6.5
 
 なお、Transparent Data Encryption for PostgreSQL Free Editionを利用するためには
@@ -155,7 +155,10 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
 * \<database\> : バックアップしたデータベース名
 * \<tdeoperator_list_file\> : 透過的暗号化機能のオペレータ情報をの出力先
 * \<restorelist_file\> : ダンプファイルに含まれている情報リストから透過的暗号化機能を除いたリストの出力先
-        
+* \<old_version\> : 旧バージョンのTransparent Data Encryption for PostgreSQLのバージョン番号
+
+<p>
+
     $ pg_restore -l <> > <dumplist_file>
     $ psql -F ' ' -d <database>  << EOF | grep -E [0-9]+ > <tdeoperator_list_file>
       \t
@@ -165,7 +168,7 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
                            JOIN pg_namespace c ON  c.oid=a.oprnamespace
       WHERE  a.oprcode in (select oid from pg_proc where probin like '%data_encryption.so');
       EOF
-    $ grep -v -f $TDEHOME/SOURCES/lib/upgrade/installed_list_fe_v1_0.txt -f <tdeoperator_list_file> <dumplist_file> > <restorelist_file>
+    $ grep -v -f $TDEHOME/SOURCES/lib/upgrade/installed_list_fe_<old_version>.txt -f <tdeoperator_list_file> <dumplist_file> > <restorelist_file>
 
 
 ### Transparent Data Encryption 旧バージョンのアンインストール
