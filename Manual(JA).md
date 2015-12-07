@@ -801,10 +801,10 @@ PostgreSQLのスーパユーザ権限
  - 暗号鍵の登録時に秘密情報がログに残る可能性があった問題を修正しました。
  - pgtde_begin_session()とcipher_key_regist()の仕様が変更されました。
    上記の関数を実行する前には必ずcipher_key_disable_log()を実行する必要があります。
- - cipher_key_disable_log()の仕様が変更されました。
+ - cipher_key_disable_log()の仕様を変更しました。
    関数を実行すると、ログを停止する代わりに秘密情報をマスキングします。
- - 透過的暗号化機能のバージョン確認関数を追加されました。
- - 暗号化データ型の性能が向上されました。
+ - 透過的暗号化機能のバージョン確認関数を追加しました。
+ - 暗号化データ型の性能が向上しました。
  - ORM(オブジェクト関係マッピング)ソフトから透過的暗号化機能を利用するための専用JDBCドライバをリリースしました。専用JDBCドライバは[https://github.com/nec-postgres/pgjdbc](https://github.com/nec-postgres/pgjdbc)から取得してください。
 
 #### V1.1.1.0へのマイグレーション
