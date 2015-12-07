@@ -55,7 +55,7 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 ## 稼働環境
 Transparent Data Encryption for PostgreSQL Free Edition以下の環境で動作テストをしています。
-- PostgreSQL 9.3
+- PostgreSQL 9.3, 9.4
 - Redhat Linux Enterprise Linux 6.5
 
 なお、Transparent Data Encryption for PostgreSQL Free Editionを利用するためには
@@ -67,6 +67,7 @@ psqlをインストールしている必要があります。
 
 ### 必要事項
 1. PostgreSQL 9.3 安定版のソースコード
+※ RPMからインストールした場合は必要ありません。
 2. インストールされたPostgreSQL 9.3の安定版(with psql)
 3. Transparent Data Encryption Free Editionのソースコード
 
@@ -91,7 +92,8 @@ Transparent Data Encryption for PostgreSQLを利用するためにはpgcryptoを
 
 
 ### Transparent Data Encryption for PostgreSQLのビルド
-Transparent Data Encryption for PostgreSQLのソースコードをビルドします。
+Transparent Data Encryption for PostgreSQLのソースコードをビルドします。<br>
+※ RPMからインストールした場合、スキップしてください。
 
 ビルドに成功するとTDEHOME/SOURCES/data_encryption/93/ディレクトリにdata_encryption93.so.\<version\>が生成されます。
 ここで\<version\>はTransparent Data Encryption for PostgreSQLのバージョン番号です。
@@ -150,14 +152,14 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
 
 
 ### ダンプファイルからリストアリストを作成
-ダンプファイルには旧バージョンの透過的暗号化機能への設定が含まれているため、正しくバージョンアップができません。 そこで、旧バージョンの透過的暗号化機能への設定を除いたユーザデータのみをリストアする為のリストアリストを作成します。以下の手順を用いて作成してください。\<\>でくぐられた各変数の意味は以下になります。
+ダンプファイルには旧バージョンの透過的暗号化機能への設定が含まれているため、正しくバージョンアップができません。 そこで、旧バージョンの透過的暗号化機能への設定を除いたユーザデータのみをリストアする為のリストアリストを作成します。以下の手順を用いて作成してください。\<\>でくぐられた各変数の意味は以下になります。<p></p>
 * \<dumplist_file\> : ダンプファイルに含まれている情報リストの出力先
 * \<database\> : バックアップしたデータベース名
 * \<tdeoperator_list_file\> : 透過的暗号化機能のオペレータ情報をの出力先
 * \<restorelist_file\> : ダンプファイルに含まれている情報リストから透過的暗号化機能を除いたリストの出力先
 * \<old_version\> : 旧バージョンのTransparent Data Encryption for PostgreSQLのバージョン番号
 
-<p>
+<p></p>
 
     $ pg_restore -l <> > <dumplist_file>
     $ psql -F ' ' -d <database>  << EOF | grep -E [0-9]+ > <tdeoperator_list_file>
@@ -456,6 +458,10 @@ cipher_key_disable_log()
 #### 戻り値
 - true : 正常終了
 - false : ログの設定を保存済みの場合
+
+#### 注意事項
+- 「セッション開始」ファンクションを実行する際は予め本ファンクションを実行する必要があります。
+- ログ出力無効化中は、実行されるSQL の最初の"("から最後の")"までの全ての文字列がログに出力されないようになります。
 
 #### 実行権限
 PostgreSQLの一般ユーザ権限以上
@@ -783,11 +789,27 @@ PostgreSQLのスーパユーザ権限
  - pg_dump 等で論理バックアップを取得する際、リストアで必要になるため暗号化に使用した暗号鍵も併せて保存する必要があります。
 
 - **O/R マッパサポート**
- - 暗号化属性はユーザ定義属性としてDBに登録しますが、O/RマッパやAPフレームワークがユーザ定義属性に対応していない場合があります
+ - O/Rマッパで暗号化属性を使うためには専用のJDBCドライバを利用する必要があります。透過的暗号化に対応したJDBCドライバは[https://github.com/nec-postgres/pgjdbc](https://github.com/nec-postgres/pgjdbc)で取得してください。
 
 
 
 ## リリースノート
+### release V1.1.1.0
+
+#### 本リリースの変更点は以下になります。
+ - 利用可能バージョンにPostgreSQL9.4を追加しました。
+ - 暗号鍵の登録時に秘密情報がログに残る可能性があった問題を修正しました。
+ - pgtde_begin_session()とcipher_key_regist()の仕様が変更されました。
+   上記の関数を実行する前には必ずcipher_key_disable_log()を実行する必要があります。
+ - cipher_key_disable_log()の仕様が変更されました。
+   関数を実行すると、ログを停止する代わりに秘密情報をマスキングします。
+ - 透過的暗号化機能のバージョン確認関数を追加されました。
+ - 暗号化データ型の性能が向上されました。
+ - ORM(オブジェクト関係マッピング)ソフトから透過的暗号化機能を利用するための専用JDBCドライバをリリースしました。専用JDBCドライバは[https://github.com/nec-postgres/pgjdbc](https://github.com/nec-postgres/pgjdbc)から取得してください。
+
+#### V1.1.1.0へのマイグレーション
+- pg_dump, pg_restoreを利用したデータマイグレーションが必要です。詳細の手順はwikiのマニュアルまたはUPGRADE-GUIDE.TXTを参照してください。
+
 ### release V1.1.0.0
 
 #### 本リリースの変更点は以下になります。
@@ -797,6 +819,7 @@ PostgreSQLのスーパユーザ権限
  - search_pathにpublic以外が設定されたとき、pgtde_begin_session/pgtde_end_session関数が失敗する問題を修正
  - 関数変動性の見直しました。これによりSQL実行時に動くオプティマイザへの影響をより良くしています。
  - 暗号化セッション終了時に暗号鍵がメモリ上に残留する可能性がある問題を修正しました。
+ - 暗号鍵の長さについて、マニュアルの記載が間違っていたことを修正しました。
 
 #### V1.1.0.0へのマイグレーション
 - pg_dump, pg_restoreを利用したデータマイグレーションが必要です。詳細の手順はwikiのマニュアルまたはUPGRADE-GUIDE.TXTを参照してください。
