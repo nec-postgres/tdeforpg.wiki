@@ -799,7 +799,7 @@ PostgreSQLのスーパユーザ権限
 #### 本リリースの変更点は以下になります。
  - 利用可能バージョンにPostgreSQL9.4を追加しました。
  - 暗号鍵の登録時に秘密情報がログに残る可能性があった問題を修正しました。
- - pgtde_begin_session()とcipher_key_regist()の仕様が変更されました。
+ - pgtde_begin_session()とcipher_key_regist()の仕様を変更しました。
    上記の関数を実行する前には必ずcipher_key_disable_log()を実行する必要があります。
  - cipher_key_disable_log()の仕様を変更しました。
    関数を実行すると、ログを停止する代わりに秘密情報をマスキングします。
