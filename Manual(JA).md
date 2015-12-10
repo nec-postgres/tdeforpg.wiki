@@ -62,23 +62,24 @@ Transparent Data Encryption for PostgreSQL Free Edition以下の環境で動作�
 psqlをインストールしている必要があります。
 
 ## インストール手順
-
 本書ではPostgreSQL 9.3をベースにインストール手順を紹介します。
 
-### 必要事項
+### ソースコードからインストールする場合
+以下では、ソースコードからインストールする手順を説明します。
+
+#### 必要事項
 1. PostgreSQL 9.3 安定版のソースコード
-※ RPMからインストールした場合は必要ありません。
 2. インストールされたPostgreSQL 9.3の安定版(with psql)
 3. Transparent Data Encryption Free Editionのソースコード
 
-### 環境設定
+#### 環境設定
 以下の環境変数を設定してください。
 
     $ export PGSRC = <PostgreSQLのソースコードのディレクトリ>
     $ export PGHOME = <PostgreSQLがインストールされたディレクトリ>
     $ export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
 
-### pgcryptoのインストール
+#### pgcryptoのインストール
 Transparent Data Encryption for PostgreSQLを利用するためにはpgcryptoをインストールする必要があります。
 既にインストールしている場合はこのステップをスキップしてください。
 
@@ -91,9 +92,8 @@ Transparent Data Encryption for PostgreSQLを利用するためにはpgcryptoを
     > EOF
 
 
-### Transparent Data Encryption for PostgreSQLのビルド
-Transparent Data Encryption for PostgreSQLのソースコードをビルドします。<br>
-※ RPMからインストールした場合、スキップしてください。
+#### Transparent Data Encryption for PostgreSQLのビルド
+Transparent Data Encryption for PostgreSQLのソースコードをビルドします。
 
 ビルドに成功するとTDEHOME/SOURCES/data_encryption/93/ディレクトリにdata_encryption93.so.\<version\>が生成されます。
 ここで\<version\>はTransparent Data Encryption for PostgreSQLのバージョン番号です。
@@ -104,7 +104,7 @@ Transparent Data Encryption for PostgreSQLのソースコードをビルドし�
     $ cd $TDEHOME/SOURCES/data_encryption
     $ sh makedencryption.sh 93 $PGSRC
 
-### PostgreSQLサーバにTDE機能をインストールする
+#### PostgreSQLサーバにTDE機能をインストールする
 以下の手順でPostgreSQLにTDE機能をインストールします。
 
 ライブラリファイルのシンボリックリンクファイルをlib64に生成し、
@@ -119,6 +119,66 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
 
     $ cd $TDEHOME/SOURCES
     $ sh bin/cipher_setup.sh $PGHOME
+    Transparent data encryption feature setup script
+    Please select from the setup menu below
+    Transparent data encryption feature setup menu
+    1: activate  the transparent data encryption feature
+    2: inactivate the transparent data encryption feature
+    select menu [1 - 2] > 1
+    Please enter database server port to connect : <port_number>
+    Please enter database user name to connect : <user_name>
+    Please enter password for authentication : <password>
+    Please enter database name to connect : <db_name>
+
+### RPMからインストールする場合
+以下では、RPMパッケージからインストールする手順を説明します。<br>
+インストールするOSの環境はRedhat Linux Enterprise Linuxを仮定しています。
+
+#### 必要事項
+1. インストールされたPostgreSQL 9.3の安定版(with psql)
+2. contribのインストールパッケージ(pgcryptoインストール用)
+3. Transparent Data Encryption Free EditionのRPMインストールパッケージ
+
+#### 環境設定
+以下の環境変数を設定してください。
+
+    $ export PGHOME = <PostgreSQLがインストールされたディレクトリ>
+    $ export TDEHOME = /opt/nec/tdeforpg93/ #デフォルトインストールディレクトリ
+
+#### pgcryptoのインストール
+Transparent Data Encryption for PostgreSQLを利用するためにはpgcryptoをインストールする必要があります。
+既にインストールしている場合はこのステップをスキップしてください。
+
+    $ sudo yum install uuid #contribの依存関係パッケージインストール
+    $ sudo rpm -ivh postgresql93-contrib-9.3.9-1PGDG.rhel6.x86_64.rpm # contirbのインストール
+    $ pg_ctl start
+    $ psql << EOF
+    > CREATE EXTENSION pgcrypto;
+    > EOF
+
+#### Transparent Data Encryption for PostgreSQLのインストール
+以下のコマンドでRPMパッケージからTDEをインストールします。<br>
+PostgreSQL9.3の場合、デフォルトのTDEのインストール先は/opt/nec/tdeforpg93です。
+
+    $ sudo rpm -ivh tde_for_pg93-fe-<version>.el6.x86_64.rpm
+
+
+#### PostgreSQLサーバにTDE機能をインストールする
+以下の手順でPostgreSQLにTDE機能をインストールします。
+
+ライブラリファイルのシンボリックリンクファイルをlib64に生成し、
+PostgreSQLサーバを立ち上げるとき読み込むようにします。
+
+    $ sudo ln -s $PGHOME/lib/pgcrypto.so /usr/lib64/libpgcrypto.so
+    $ sudo ln -s $TDEHOME/SOURCES/data_encryption/93/data_encryption93.so.<version> /usr/lib64/data_encryption.so
+    $ vim $PGDATA/postgresql.conf  # add shared_preload_libraries to postgresql.conf
+    shared_preload_libraries='/usr/lib64/data_encryption.so'
+    $ pg_ctl restart
+    
+cipher_setup.shスクリプトを実行しTDE機能をインストールします。
+
+    $ cd $TDEHOME/SOURCES
+    $ sudo sh bin/cipher_setup.sh $PGHOME
     Transparent data encryption feature setup script
     Please select from the setup menu below
     Transparent data encryption feature setup menu
@@ -794,17 +854,26 @@ PostgreSQLのスーパユーザ権限
 
 
 ## リリースノート
+### release V1.1.1.1
+
+#### 本リリースの変更点は以下になります。
+ - 内部関数名が衝突する可能性があった問題を修正しました。
+
+#### V1.1.1.1へのマイグレーション
+- V1.1.1.0からアップグレードする場合、データのマイグレーションは必要ありません。シェアードオブジェクトファイル(.so)を置き換えてからPostgreSQLサーバを再起動して、以下のスクリプトを実行してください。
+ - SOURCES/lib/init/cipher_key_function.sql
+
 ### release V1.1.1.0
 
 #### 本リリースの変更点は以下になります。
  - 利用可能バージョンにPostgreSQL9.4を追加しました。
  - 暗号鍵の登録時に秘密情報がログに残る可能性があった問題を修正しました。
- - pgtde_begin_session()とcipher_key_regist()の仕様を変更しました。
+ - pgtde_begin_session()とcipher_key_regist()の仕様が変更されました。
    上記の関数を実行する前には必ずcipher_key_disable_log()を実行する必要があります。
- - cipher_key_disable_log()の仕様を変更しました。
+ - cipher_key_disable_log()の仕様が変更されました。
    関数を実行すると、ログを停止する代わりに秘密情報をマスキングします。
- - 透過的暗号化機能のバージョン確認関数を追加しました。
- - 暗号化データ型の性能が向上しました。
+ - 透過的暗号化機能のバージョン確認関数を追加されました。
+ - 暗号化データ型の性能が向上されました。
  - ORM(オブジェクト関係マッピング)ソフトから透過的暗号化機能を利用するための専用JDBCドライバをリリースしました。専用JDBCドライバは[https://github.com/nec-postgres/pgjdbc](https://github.com/nec-postgres/pgjdbc)から取得してください。
 
 #### V1.1.1.0へのマイグレーション
