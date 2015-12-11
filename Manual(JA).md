@@ -132,7 +132,8 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
 
 ### RPMからインストールする場合
 以下では、RPMパッケージからインストールする手順を説明します。<br>
-インストールするOSの環境はRedhat Linux Enterprise Linuxを仮定しています。
+インストールするOSの環境はRedhat Linux Enterprise Linux　6を想定しています。<br>
+rpmファイルは　https://github.com/nec-postgres/tdeforpg/releases からダウンロードしてください。
 
 #### 必要事項
 1. インストールされたPostgreSQL 9.3の安定版(with psql)
