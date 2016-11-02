@@ -832,15 +832,14 @@ PostgreSQLのスーパユーザ権限
  - 暗号化データ型の列をORDER BY、PARTITION BY の対象列に指定する際には、非暗号化データ型に明示的なキャストを行う必要があります。
 
 - **暗号化データ型と一部のデータ型を一緒に扱うことが出来ないキーワード**
- - UNION、INTERSECT、EXCEPT、DISTINCT 句などを用いて暗号化データ型に対する重複排除を実施する場合、重複排除キーとして、record、money、varbit、tid、tsquery、tinterval、bit、tsvector データ
-型を一緒に指定することは出来ません。
-
-- **データ定義に関する制限事項**
- - UNION、INTERSECT [ALL]、EXCEPT [ALL]、DISTINCT、GROUP BY 句の対象列に、record、 money、 varbit、 tid、 tsquery、 tinterval、bit、tsvector データ型と一緒に 暗号化データ型を扱うことはできません。この場合、暗号化データ型は非暗号化データ型に明示的なキャストを行う必要があります。これは暗号化データ型がハッシュ処理のみをサポートしており、上記データ型がハッシュ処理をサポートしていないため、上記キーワードによる処理が行えないことに起因しています。   
+  - UNION、INTERSECT [ALL]、EXCEPT [ALL]、DISTINCT、GROUP BY 句の対象列に、record、 money、 varbit、 tid、 tsquery、 tinterval、bit、tsvector データ型と一緒に 暗号化データ型を扱うことはできません。この場合、暗号化データ型は非暗号化データ型に明示的なキャストを行う必要があります。これは暗号化データ型がハッシュ処理のみをサポートしており、上記データ型がハッシュ処理をサポートしていないため、上記キーワードによる処理が行えないことに起因しています。   
     例えばGROUP BY 句において上記条件に合致する場合、以下のエラーが出力されます。
 
     ERROR: could not implement GROUP BY  
     DETAIL: Some of the datatypes only support hashing, while others only support sorting.
+
+- **データ定義に関する制限事項**
+ - 暗号化データ型を使用する場合、オブジェクトや制約、ルールに関して使用不可な制限事項が存在します。詳しくは[暗号化データ型の定義に関する制限事項](#暗号化データ型の定義に関する制限事項)を参照してください。
 
 - **pg_dump/pg_restore の実行**
  - 暗号化データ型を含むテーブルに対してpg_dump/pg_restore コマンドを実行する場合には、暗号／復号処理をoff にする必要があります。詳しくは[暗号化データ型の論理バックアップ･リストア](#暗号化データ型の論理バックアップ･リストア)を参照してください。
