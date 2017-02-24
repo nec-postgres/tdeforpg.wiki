@@ -5,7 +5,7 @@ Transparent Data Encryption for PostgreSQLはPostgreSQL専用の暗号化ツー�
 ## License
 Transparent Data Encryption for PostgreSQL Free Edition
 
-Copyright (c) 2015 NEC Corporation
+Copyright (c) 2017 NEC Corporation
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -21,7 +21,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 Portions are:
-Portions Copyright (c) 1996-2015, PostgreSQL Global Development Group
+Portions Copyright (c) 1996-2017, PostgreSQL Global Development Group
 
 Portions Copyright (c) 1994, The Regents of the University of California
 
@@ -55,8 +55,8 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 ## 稼働環境
 Transparent Data Encryption for PostgreSQL Free Edition以下の環境で動作テストをしています。
-- PostgreSQL 9.3, 9.4
-- Redhat Linux Enterprise Linux 6.5
+- PostgreSQL 9.3, 9.4, 9.5
+- Redhat Linux Enterprise Linux 6.5, 7.1
 
 なお、Transparent Data Encryption for PostgreSQL Free Editionを利用するためには
 psqlをインストールしている必要があります。
@@ -159,7 +159,7 @@ Transparent Data Encryption for PostgreSQLを利用するためにはpgcryptoを
 
 #### Transparent Data Encryption for PostgreSQLのインストール
 以下のコマンドでRPMパッケージからTDEをインストールします。<br>
-PostgreSQL9.3の場合、デフォルトのTDEのインストール先は/opt/nec/tdeforpg93です。
+PostgreSQL9.3の場合、デフォルトのTDEのインストール先は/opt/nec/tdeforpg93-feです。
 
     $ sudo rpm -ivh tde_for_pg93-fe-<version>.el6.x86_64.rpm
 
@@ -213,16 +213,16 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
 
 
 ### ダンプファイルからリストアリストを作成
-ダンプファイルには旧バージョンの透過的暗号化機能への設定が含まれているため、正しくバージョンアップができません。 そこで、旧バージョンの透過的暗号化機能への設定を除いたユーザデータのみをリストアする為のリストアリストを作成します。以下の手順を用いて作成してください。\<\>でくぐられた各変数の意味は以下になります。<p></p>
+ダンプファイルには旧バージョンの透過的暗号化機能への設定が含まれているため、正しくバージョンアップができません。 そこで、旧バージョンの透過的暗号化機能への設定を除いたユーザデータのみをリストアする為のリストアリストを作成します。以下の手順を用いて作成してください。\<\>でくくられた各変数の意味は以下になります。<p></p>
 * \<dumplist_file\> : ダンプファイルに含まれている情報リストの出力先
 * \<database\> : バックアップしたデータベース名
-* \<tdeoperator_list_file\> : 透過的暗号化機能のオペレータ情報をの出力先
+* \<tdeoperator_list_file\> : 透過的暗号化機能のオペレータ情報の出力先
 * \<restorelist_file\> : ダンプファイルに含まれている情報リストから透過的暗号化機能を除いたリストの出力先
 * \<old_version\> : 旧バージョンのTransparent Data Encryption for PostgreSQLのバージョン番号
 
 <p></p>
 
-    $ pg_restore -l <> > <dumplist_file>
+    $ pg_restore -l <dump_file> > <dumplist_file>
     $ psql -F ' ' -d <database>  << EOF | grep -E [0-9]+ > <tdeoperator_list_file>
       \t
       \a
@@ -231,7 +231,6 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
                            JOIN pg_namespace c ON  c.oid=a.oprnamespace
       WHERE  a.oprcode in (select oid from pg_proc where probin like '%data_encryption.so');
       EOF
-    $ grep -v -f $TDEHOME/SOURCES/lib/upgrade/installed_list_fe_<old_version>.txt -f <tdeoperator_list_file> <dumplist_file> > <restorelist_file>
 
 
 ### Transparent Data Encryption 旧バージョンのアンインストール
@@ -273,6 +272,7 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
 以下のコマンド例を参考にし、対象DB に対してバックアップファイルをpg_restore を使用してリストアします。オプションなしでリストアを実行するとpublic スキーマに定義された新バージョンの透過的暗号化機能と競合してエラー
 が発生するため、2で作成したリストアリストを利用してリストアを実行してください。
 
+    $ grep -v -f $TDEHOME/SOURCES/lib/upgrade/installed_list_fe_<old_version>.txt -f <tdeoperator_list_file> <dumplist_file> > <restorelist_file>
     $ PGOPTIONS="-c encrypt.enable=off" pg_restore -d <new_database> -L <restorelist_file> -e <dump_file>
 
 
@@ -401,9 +401,7 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
 ## コマンドリファレンス
 |       コマンド名       |                            機能内容                            |
 |:------------------:|:--------------------------------------------------------------:|
-| [暗号鍵の登録・更新コマンド](#暗号鍵の登録・更新コマンド)  | ログへの暗号鍵情報出力を抑制します。     |               
-
-
+| [暗号鍵の登録・更新コマンド](#暗号鍵の登録・更新コマンド)  | 暗号鍵を登録または更新します。     |               
 
 ### 暗号鍵の登録･更新コマンド
 
@@ -828,8 +826,13 @@ PostgreSQLのスーパユーザ権限
 - **暗号化データ型を含む式インデックス、部分インデックス未サポート**
  - 暗号化データ型の列を使用した式インデックスや部分インデックスについては現在サポートしていません。
 
-- **暗号化データ型の列に対するORDER BY, PARTITION BY の実施に関する注意事項**
+- **暗号化データ型の列に対するORDER BY、PARTITION BY の実施に関する注意事項**
  - 暗号化データ型の列をORDER BY、PARTITION BY の対象列に指定する際には、非暗号化データ型に明示的なキャストを行う必要があります。
+
+- **暗号化データ型の列に対するGROUPING SETS、CUBE、 ROLLUPの適用**
+ - SETS、CUBE、ROLLUPを使用して複数のグループ化セットを作成し、暗号化データ型の列をその対象列に指定する際には、非暗号化データ型に明示的なキャストを行う必要があります。これはグループ化セットの演算でソートを利用したグループ化が行われる場合があり、暗号化データ型がソート処理をサポートしていないため、当該処理を行えないことに起因しています。この条件に合致する場合、以下のエラーが出力されます。
+
+    ERROR:  operator 0 is not a valid ordering operator
 
 - **暗号化データ型と一部のデータ型を一緒に扱うことが出来ないキーワード**
   - UNION、INTERSECT [ALL]、EXCEPT [ALL]、DISTINCT、GROUP BY 句の対象列に、record、 money、 varbit、 tid、 tsquery、 tinterval、bit、tsvector データ型と一緒に 暗号化データ型を扱うことはできません。この場合、暗号化データ型は非暗号化データ型に明示的なキャストを行う必要があります。これは暗号化データ型がハッシュ処理のみをサポートしており、上記データ型がハッシュ処理をサポートしていないため、上記キーワードによる処理が行えないことに起因しています。   
@@ -853,15 +856,44 @@ PostgreSQLのスーパユーザ権限
 - **O/R マッパサポート**
  - O/Rマッパで暗号化属性を使うためには専用のJDBCドライバを利用する必要があります。透過的暗号化に対応したJDBCドライバは[https://github.com/nec-postgres/pgjdbc](https://github.com/nec-postgres/pgjdbc)で取得してください。
 
+- **Transparent Data Encryption for PostgreSQL対応JDBCドライバに関する注意事項**
+ - 本JDBCドライバを使用してPostgreSQL9.5以降にアクセスする場合、プロトコルバージョン2.0を利用して接続することは現在サポートしていません。
+
 - **EXPLAIN ANALYZE に関する注意事項**
  - ANALYZE オプション付きの EXPLAIN は、実際にコマンドを実行して実行時間等を取得しますが、カラムをそのまま出力するようなクエリの場合、データ型の出力処理がスキップされます。そのため、暗号化データ型を含むテーブルの場合、復号処理のオーバヘッドが含まれずに、実際の実行時間とは大きく異なってしまう可能性があります。  
     
-    (例) t1 テーブルの c1 列が暗号化されている場合  
+    (例) t1 テーブルの c1 列が暗号化されている場合
 
      EXPLAIN ANALYZE SELECT c1 FROM t1;  
      → 復号処理がスキップされます。  
      EXPLAIN ANALYZE SELECT substring(c1, 1, 3) FROM t1;  
-     → substring 関数への適用のため復号処理が実行されます。  
+     → substring 関数への適用のため復号処理が実行されます。
+
+- **行単位のセキュリティポリシーの定義に関する注意事項**
+ - CREATE POLICY構文のUSING句に指定する検査式の文字列は、pg_policiesシステムカタログに記録されます。
+
+    (例)
+     
+     CREATE POLICY a_user_select ON test_acl FOR SELECT TO a_user USING ('A' = ANY(acl));  
+     testtde=> select qual from pg_policies where tablename = 'test_acl' limit 1;  
+                   qual  
+     ‐--------------------------------  
+      ('A'::encrypt_text = ANY (acl))  
+      (1 row)  
+    
+    暗号化データ型と比較するリテラル文字列は暗号化されずに保存されますのでご注意ください。
+
+## リリースノート
+### release V1.1.2.0
+
+#### 本リリースの変更点は以下になります。
+ - 利用可能環境にRedhat Linux Enterprise Linux 7を追加しました。
+ - 利用可能バージョンにPostgreSQL9.5を追加しました。
+ - cipher_setup.sh: 既にTDE機能を有効化・無効化データベースに対して、再度有効化・無効化した場合の出力と戻り値を、ERROR(戻り値1)からWARNING(戻り値0)に変更しました。
+ - cipher_setup.sh: TDE機能を有効化時の処理のセキュリティ強化をしました。
+
+#### V1.1.2.0へのマイグレーション
+- pg_dump, pg_restoreを利用したデータマイグレーションが必要です。詳細の手順はwikiのマニュアルまたはUPGRADE-GUIDE.TXTを参照してください。
 
 ## リリースノート
 ### release V1.1.1.1
