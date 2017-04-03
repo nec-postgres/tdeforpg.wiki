@@ -56,7 +56,7 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 ## 稼働環境
 Transparent Data Encryption for PostgreSQL Free Edition以下の環境で動作テストをしています。
 - PostgreSQL 9.3, 9.4, 9.5
-- Redhat Linux Enterprise Linux 6.5, 7.1
+- Red Hat Enterprise Linux 6.5, 7.1
 
 なお、Transparent Data Encryption for PostgreSQL Free Editionを利用するためには
 psqlをインストールしている必要があります。
@@ -887,7 +887,7 @@ PostgreSQLのスーパユーザ権限
 ### release V1.1.2.0
 
 #### 本リリースの変更点は以下になります。
- - 利用可能環境にRedhat Linux Enterprise Linux 7を追加しました。
+ - 利用可能環境にRed Hat Enterprise Linux 7を追加しました。
  - 利用可能バージョンにPostgreSQL9.5を追加しました。
  - cipher_setup.sh: 既にTDE機能を有効化・無効化データベースに対して、再度有効化・無効化した場合の出力と戻り値を、ERROR(戻り値1)からWARNING(戻り値0)に変更しました。
  - cipher_setup.sh: TDE機能を有効化時の処理のセキュリティ強化をしました。
