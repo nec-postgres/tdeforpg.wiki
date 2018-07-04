@@ -5,7 +5,7 @@ Transparent Data Encryption for PostgreSQLはPostgreSQL専用の暗号化ツー�
 ## License
 Transparent Data Encryption for PostgreSQL Free Edition
 
-Copyright (c) 2017 NEC Corporation
+Copyright (c) 2017-2018 NEC Corporation
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -42,10 +42,12 @@ AND FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
 ON AN "AS IS" BASIS, AND THE UNIVERSITY OF CALIFORNIA HAS NO OBLIGATIONS TO
 PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
-##目次
+## 目次
 - [稼働環境](#稼働環境)
-- [インストール手順](#インストール手順)
-- [旧バージョンからのアップグレード](#旧バージョンからのアップグレード)
+- [インストール手順(Linux)](#インストール手順\(Linux\))
+- [インストール手順(Windows)](#インストール手順\(Windows\))
+- [旧バージョンからのアップグレード(Linux)](#旧バージョンからのアップグレード(Linux))
+- [旧バージョンからのアップグレード(Windows)](#旧バージョンからのアップグレード(Windows))
 - [運用](#運用)
 - [コマンドリファレンス](#コマンドリファレンス)
 - [ファンクションリファレンス](#ファンクションリファレンス)
@@ -54,115 +56,148 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 - [リリースノート](#リリースノート)
 
 ## 稼働環境
+
 Transparent Data Encryption for PostgreSQL Free Edition以下の環境で動作テストをしています。
+
+Transparent Data Encryption for PostgreSQL Free Editionを利用するために`psql`をインストールします。
+
+### Transparent Data Encryption for PostgreSQL Free Edition V1.1.x
 - PostgreSQL 9.3, 9.4, 9.5
 - Red Hat Enterprise Linux 6.5, 7.1
 
-なお、Transparent Data Encryption for PostgreSQL Free Editionを利用するためには
-psqlをインストールしている必要があります。
+### Transparent Data Encryption for PostgreSQL Free Edition V1.2.x
+- PostgreSQL 9.5, 9.6, 10
+- Red Hat Enterprise Linux 7.1
+- Windows Server 2012, 2012R2, 2016
 
-## インストール手順
-本書ではPostgreSQL 9.3をベースにインストール手順を紹介します。
+## インストール手順\(Linux\)
+PostgreSQL 9.6をベースにLinux版Transparent Data Encryption for PostgreSQL Free Editionの
+インストール手順を紹介します。
 
 ### ソースコードからインストールする場合
-以下では、ソースコードからインストールする手順を説明します。
+ソースコードからインストールする手順を説明します。
 
-#### 必要事項
-1. PostgreSQL 9.3 安定版のソースコード
-2. インストールされたPostgreSQL 9.3の安定版(with psql)
-3. Transparent Data Encryption Free Editionのソースコード
+#### インストールの準備
+1. PostgreSQL 9.6安定版のソースコードのダウンロード
+2. PostgreSQL 9.6安定版のインストール(with psql)
+3. Transparent Data Encryption Free Editionのソースコードのダウンロード
 
 #### 環境設定
-以下の環境変数を設定してください。
+以下の環境変数を設定します。
 
-    $ export PGSRC = <PostgreSQLのソースコードのディレクトリ>
-    $ export PGHOME = <PostgreSQLがインストールされたディレクトリ>
-    $ export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
+```
+$ export PGSRC = <PostgreSQLのソースコードのディレクトリ>
+$ export PGHOME = <PostgreSQLがインストールされたディレクトリ>
+$ export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
+```
 
 #### pgcryptoのインストール
-Transparent Data Encryption for PostgreSQLを利用するためにはpgcryptoをインストールする必要があります。
-既にインストールしている場合はこのステップをスキップしてください。
+Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをインストールします。
+既にインストールしている場合やPostgreSQL 9.5、9.6でAES-NI対応のpgcryptoを利用する場合は、
+このステップをスキップします。
 
-    $ cd $PGSRC/contrib/pgcrypto
-    $ gmake
-    $ gmake install
-    $ pg_ctl start
-    $ psql << EOF
-    > CREATE EXTENSION pgcrypto;
-    > EOF
+```
+$ cd $PGSRC/contrib/pgcrypto
+$ gmake
+$ gmake install
+$ pg_ctl start
+$ psql << EOF
+> CREATE EXTENSION pgcrypto;
+> EOF
+```
 
+#### AES-NI対応pgcryptoのインストール
+PostgreSQL 9.5、9.6に同梱されているpgcryptoはAES-NIをサポートしません。
+PostgreSQL 9.5、9.6でAES-NI対応したpgcryptoを利用したい場合は、Transparent Data Encryption Free Editionのソースコードに同梱されているINSTALL-NOTE.TXTを参考にpgcryptoの共有ライブラリを置換し、以下のコマンドを実行します。
+```
+$ psql -c "CREATE EXTENSION pgcrypto;"
+```
 
 #### Transparent Data Encryption for PostgreSQLのビルド
 Transparent Data Encryption for PostgreSQLのソースコードをビルドします。
 
 ビルドに成功するとTDEHOME/SOURCES/data_encryption/93/ディレクトリにdata_encryption93.so.\<version\>が生成されます。
-ここで\<version\>はTransparent Data Encryption for PostgreSQLのバージョン番号です。
+\<version\>はTransparent Data Encryption for PostgreSQLのバージョン番号を示します。
 
-    $ sudo ln -s $PGHOME/lib/pgcrypto.so /usr/lib64/libpgcrypto.so
-    $ cd $PGSRC
-    $ ./configure
-    $ cd $TDEHOME/SOURCES/data_encryption
-    $ sh makedencryption.sh 93 $PGSRC
+```
+$ sudo ln -s $PGHOME/lib/pgcrypto.so /usr/lib64/libpgcrypto.so
+$ cd $PGSRC
+$ ./configure
+$ cd $TDEHOME/SOURCES/data_encryption
+$ sh makedencryption.sh 93 $PGSRC
+```
 
 #### PostgreSQLサーバにTDE機能をインストールする
 以下の手順でPostgreSQLにTDE機能をインストールします。
 
-ライブラリファイルのシンボリックリンクファイルをlib64に生成し、
-PostgreSQLサーバを立ち上げるとき読み込むようにします。
+ライブラリファイルのシンボリックリンクファイルをlib64に作成し、
+PostgreSQLサーバ起動時に読み込むよう構成します。
 
-    $ sudo ln -s $TDEHOME/SOURCES/data_encryption/93/data_encryption93.so.<version> /usr/lib64/data_encryption.so
-    $ vim $PGDATA/postgresql.conf  # add shared_preload_libraries to postgresql.conf
-    shared_preload_libraries='/usr/lib64/data_encryption.so'
-    $ pg_ctl restart
-    
-cipher_setup.shスクリプトを実行しTDE機能をインストールします。
+```
+$ sudo ln -s $TDEHOME/SOURCES/data_encryption/93/data_encryption93.so.<version> /usr/lib64/data_encryption.so
+$ vim $PGDATA/postgresql.conf  # add shared_preload_libraries to postgresql.conf
+  shared_preload_libraries='/usr/lib64/data_encryption.so'
+$ pg_ctl restart
+```
+`cipher_setup.sh`スクリプトを実行しTDE機能をインストールします。
 
-    $ cd $TDEHOME/SOURCES
-    $ sh bin/cipher_setup.sh $PGHOME
-    Transparent data encryption feature setup script
-    Please select from the setup menu below
-    Transparent data encryption feature setup menu
-    1: activate  the transparent data encryption feature
-    2: inactivate the transparent data encryption feature
-    select menu [1 - 2] > 1
-    Please enter database server port to connect : <port_number>
-    Please enter database user name to connect : <user_name>
-    Please enter password for authentication : <password>
-    Please enter database name to connect : <db_name>
+```
+$ cd $TDEHOME/SOURCES
+$ sh bin/cipher_setup.sh $PGHOME
+Transparent data encryption feature setup script
+Please select from the setup menu below
+Transparent data encryption feature setup menu
+1: activate  the transparent data encryption feature
+2: inactivate the transparent data encryption feature
+select menu [1 - 2] > 1
+Please enter database server port to connect : <port_number>
+Please enter database user name to connect : <user_name>
+Please enter password for authentication : <password>
+Please enter database name to connect : <db_name>
+```
 
 ### RPMからインストールする場合
-以下では、RPMパッケージからインストールする手順を説明します。<br>
-インストールするOSの環境はRedhat Linux Enterprise Linux　6を想定しています。<br>
+RPMパッケージからインストールする手順を説明します。
+インストールするOSの環境はRedhat Linux Enterprise Linux 6を想定しています。
 rpmファイルは　https://github.com/nec-postgres/tdeforpg/releases からダウンロードしてください。
 
-#### 必要事項
-1. インストールされたPostgreSQL 9.3の安定版(with psql)
-2. contribのインストールパッケージ(pgcryptoインストール用)
-3. Transparent Data Encryption Free EditionのRPMインストールパッケージ
+#### インストールの準備
+1. 安定版 PostgreSQL 9.3 のインストール(with psql)
+2. contrib パッケージのインストール (pgcrypto ｘインストール用)
+3. Transparent Data Encryption Free EditionのRPMパッケージのダウンロード
 
 #### 環境設定
 以下の環境変数を設定してください。
 
-    $ export PGHOME = <PostgreSQLがインストールされたディレクトリ>
-    $ export TDEHOME = /opt/nec/tdeforpg93/ #デフォルトインストールディレクトリ
+```
+$ export PGHOME = <PostgreSQLがインストールされたディレクトリ>
+$ export TDEHOME = /opt/nec/tdeforpg93/ #デフォルトインストールディレクトリ
+```
 
 #### pgcryptoのインストール
 Transparent Data Encryption for PostgreSQLを利用するためにはpgcryptoをインストールする必要があります。
-既にインストールしている場合はこのステップをスキップしてください。
+既にインストールしている場合やPostgreSQL 9.5、9.6でAES-NI対応のpgcryptoを利用する場合は、このステップをスキップします。
+```
+$ sudo yum install uuid #contribの依存関係パッケージインストール
+$ sudo rpm -ivh postgresql93-contrib-9.3.9-1PGDG.rhel6.x86_64.rpm # contribのインストール
+$ pg_ctl start
+$ psql -c "CREATE EXTENSION pgcrypto;"
+```
 
-    $ sudo yum install uuid #contribの依存関係パッケージインストール
-    $ sudo rpm -ivh postgresql93-contrib-9.3.9-1PGDG.rhel6.x86_64.rpm # contribのインストール
-    $ pg_ctl start
-    $ psql << EOF
-    > CREATE EXTENSION pgcrypto;
-    > EOF
+#### AES-NI対応pgcryptoのインストール
+PostgreSQL 9.5、9.6に同梱されているpgcryptoはAES-NIをサポートしません。
+PostgreSQL 9.5、9.6でAES-NI対応したpgcryptoを利用したい場合は、Transparent Data Encryption Free Editionのソースコードに同梱されているINSTALL-NOTE.TXTを参考にpgcryptoの共有ライブラリを置換し、以下のコマンドを実行します。
+```
+$ psql -c "CREATE EXTENSION pgcrypto;"
+```
 
 #### Transparent Data Encryption for PostgreSQLのインストール
 以下のコマンドでRPMパッケージからTDEをインストールします。<br>
 PostgreSQL9.3の場合、デフォルトのTDEのインストール先は/opt/nec/tdeforpg93-feです。
 
-    $ sudo rpm -ivh tde_for_pg93-fe-<version>.el6.x86_64.rpm
-
+```
+$ sudo rpm -ivh tde_for_pg93-fe-<version>.el6.x86_64.rpm
+```
 
 #### PostgreSQLサーバにTDE機能をインストールする
 以下の手順でPostgreSQLにTDE機能をインストールします。
@@ -170,96 +205,211 @@ PostgreSQL9.3の場合、デフォルトのTDEのインストール先は/opt/ne
 ライブラリファイルのシンボリックリンクファイルをlib64に生成し、
 PostgreSQLサーバを立ち上げるとき読み込むようにします。
 
-    $ sudo ln -s $PGHOME/lib/pgcrypto.so /usr/lib64/libpgcrypto.so
-    $ sudo ln -s $TDEHOME/SOURCES/data_encryption/93/data_encryption93.so.<version> /usr/lib64/data_encryption.so
-    $ vim $PGDATA/postgresql.conf  # add shared_preload_libraries to postgresql.conf
-    shared_preload_libraries='/usr/lib64/data_encryption.so'
-    $ pg_ctl restart
+```
+$ sudo ln -s $PGHOME/lib/pgcrypto.so /usr/lib64/libpgcrypto.so
+$ sudo ln -s $TDEHOME/SOURCES/data_encryption/93/data_encryption93.so.<version> /usr/lib64/data_encryption.so
+$ vim $PGDATA/postgresql.conf  # add shared_preload_libraries to postgresql.conf
+  shared_preload_libraries='/usr/lib64/data_encryption.so'
+$ pg_ctl restart
+```
     
-cipher_setup.shスクリプトを実行しTDE機能をインストールします。
+`cipher_setup.sh`スクリプトを実行しTDE機能をインストールします。
 
-    $ cd $TDEHOME/SOURCES
-    $ sudo sh bin/cipher_setup.sh $PGHOME
-    Transparent data encryption feature setup script
-    Please select from the setup menu below
-    Transparent data encryption feature setup menu
-    1: activate  the transparent data encryption feature
-    2: inactivate the transparent data encryption feature
-    select menu [1 - 2] > 1
-    Please enter database server port to connect : <port_number>
-    Please enter database user name to connect : <user_name>
-    Please enter password for authentication : <password>
-    Please enter database name to connect : <db_name>
+```
+$ cd $TDEHOME/SOURCES
+$ sudo sh bin/cipher_setup.sh $PGHOME
+Transparent data encryption feature setup script
+Please select from the setup menu below
+Transparent data encryption feature setup menu
+1: activate  the transparent data encryption feature
+2: inactivate the transparent data encryption feature
+select menu [1 - 2] > 1
+Please enter database server port to connect : <port_number>
+Please enter database user name to connect : <user_name>
+Please enter password for authentication : <password>
+Please enter database name to connect : <db_name>
+```
+
+## インストール手順\(Windows\)
+本書ではPostgreSQL 9.6をベースにインストール手順を紹介します。
+
+### ソースコードからインストールする場合
+Windows版のTDEforPGのビルドは、PostgreSQLのcontribのビルドと同様です。
+詳細について、[Windows版のビルド手順](https://github.com/nec-postgres/tdeforpg/tree/master/SOURCES/data_encryption/win_fe_build_procedure.txt)を参照してください。
 
 
-## 旧バージョンからのアップグレード
+### 実行ファイル(exe)からインストールする場合
+Windows版Transparent Data Encryption Free Editionを実行ファイル(exe)を利用してインストール手順を説明します。
+
+実行ファイル(exe)は https://github.com/nec-postgres/tdeforpg/releases からダウンロードしてください。
+
+#### インストールの準備
+1. コミュニティ推奨WindowsインストーラによりインストールされたPostgreSQL 9.6 安定版(with psql)
+2. contrib パッケージのインストール (pgcrypto ｘインストール用)
+3. Transparent Data Encryption Free Editionの実行ファイル(exe)のダウンロード
+
+#### 環境設定
+コマンドプロンプトを起動し、以下の環境変数を設定してください。
+
+```
+CMD> set PGPORT=<PostgreSQLのサービス待ち受けポート番号>
+CMD> set PGDATA=<PostgreSQLがインストールされたフォルダパス>
+CMD> set PGDATABASE=<データベース名>
+CMD> set PGUSER=<データベースに接続するためのスーパユーザ名>
+CMD> set PGPASSWORD=<スーパユーザのパスワード>
+```
+
+#### pgcryptoのインストール
+Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをインストールします。
+
+既にインストールしている場合やPostgreSQL 9.5、9.6でAES-NI対応のpgcryptoを利用する場合は、このステップをスキップします。
+```
+CMD> psql -c "CREATE EXTENSION pgcrypto;"
+```
+
+#### AES-NI対応pgcryptoのインストール
+PostgreSQL 9.5、9.6に同梱されているpgcryptoはAES-NIをサポートしません。
+PostgreSQL 9.5、9.6でAES-NI対応したpgcryptoを利用したい場合は、Transparent Data Encryption Free Editionのソースコードに同梱されているINSTALL-NOTE.TXTを参考にpgcryptoの共有ライブラリを置換し、以下のコマンドを実行します。
+```
+CMD> psql -c "CREATE EXTENSION pgcrypto;"
+```
+
+#### Transparent Data Encryption for PostgreSQLのインストール
+
+1.  事前にダウンロードした実行ファイル(exe)をクリックします。
+    
+    exeファイルの命名規則は以下の通りです。
+    
+    TDEforPG\<PostgreSQLバージョン\>_\<Transparent Data Encryption for PostgreSQLバージョン\>-FE.exe
+    
+    * PostgreSQLバージョン
+        Transparent Data Encryption for PostgreSQLが対応するPostgreSQLバージョンを示します。9.5は95、9.6は96、10は10と表示されます。
+    
+    * Transparent Data Encryption for PostgreSQLバージョン
+        表記形式はX_Y_Zです。X_Yはメジャーバージョン、Zはマイナーバージョンを示します。
+
+2.  Transparent Data Encryption for PostgreSQL Enterprise Edition (PostgreSQL XX)用のInstallShieldウィザードへようこそ画面が表示されますので、次へをクリックします。
+
+3.  インストール先のフォルダー画面が表示されます。変更する場合は変更をクリックしてフォルダを指定し、次へをクリックします。
+
+4.  プログラムをインストールする準備ができました画面が表示されますので、インストールをクリックしてインストールを開始します。
+
+5.  InstallShield ウィザードを完了しました画面が表示されます。完了をクリックします。
+
+#### PostgreSQLの設定ファイルの変更
+PostgreSQLの設定ファイル（postgresql.conf）のshared_preload_librariesパラメータにTransparent Data Encryption for PostgreSQLのダイナミックリンクライブラリdata_encryption.dllを設定します。
+
+```
+shared_preload_libraries = '"C:\\Program Files\\NEC\\TDEforPG96-FE\\lib\\data_encryption.dll"'
+```
+
+変更した設定を有効にするため、PostgreSQLを再起動します。次の例ではサービスを再起動することでPostgreSQLを再起動します。
+
+```
+CMD>sc stop postgresql-x64-9.6
+CMD>sc start postgresql-x64-9.6
+```
+
+サービスとして登録していない場合は、pg_ctlコマンドを利用してPostgreSQLを再起動します。
+```
+CMD>pg_ctl restart
+```
+
+#### 透過的暗号化機能を対話型で有効化
+
+1. 「スタートメニュー」 > 「cipher_setup」の実行をクリックします。
+
+2. 「NEC TDE for PG Free Edition V1.2.1」画面が表示されます。以下の表を参考に各項目を入力し、「Activate TDE Feature」をクリックします。
+
+| 項目 | 説明 | 入力例 |
+|:----|:-----|:-------|
+| Database Port Number | ポート番号 | 5432 |
+| Database Name | データベース名 | tdedb |
+| Database User Name | スーパユーザ名 | postgres |
+| Database User Password | スーパユーザのパスワード | ****** |
+| PostgreSQL Install Folder | PostgreSQLがインストールされたフォルダパス | C:\Program Files\PostgreSQL\9.6 |
+
+3 「Activate confirm」画面が表示されます。「はい」をクリックします。
+
+4. 入力した情報に問題が無ければActivate successダイアログが表示されます。表示されたメッセージを確認し、OKをクリックします。これで指定したデータベースに対して透過的暗号化機能が有効化されます。
+
+
+## 旧バージョンからのアップグレード(Linux)
 旧バージョンの透過的暗号化機能のアップグレードにデータのマイグレーションが必要な場合は、PostgreSQL の標準機能であるpg_dump/pg_restore コマンドを利用して、暗号化されたデータを旧バージョンで使用していたデータベースから新バージョンで使用するデータベースに移行してください。
 
 以下に透過的暗号化機能のアップグレード手順を示します。
 
-- 注意事項
- - 移行前には必ず$PGDATAディレクトリのファイルシステムレベルのバックアップ(物理バックアップ)を作成してください。
+* 注意事項 : 移行前には必ず$PGDATAディレクトリのファイルシステムレベルのバックアップ(物理バックアップ)を作成してください。
 
 ### 環境設定
 以下の環境変数を設定してください。
 
-    export PGHOME = <PostgreSQLがインストールされたディレクトリ> 
-    export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
+```
+export PGHOME = <PostgreSQLがインストールされたディレクトリ> 
+export TDEHOME = <Transparent Data Encryption Free Editionをダウンロードしたディレクトリ>
+```
 
 ### 旧バージョンのDBに対するpg_dumpコマンドによるダンプファイル取得
-以下のコマンド例を参考にし、対象のデータベースに対してpg_dump を実行します。\<dump_file\>には出力先ダンプファイル名を、\<database\>にはバックアップ対象データベース名を指定してください。pg_dump 実行前にPGOPTIONS 環境変数でencrypt.enableパラメータをoffにすることでユーザデータを暗号化したままの状態でバックアップすることが可能です。
+以下のコマンド例を参考にし、対象のデータベースに対して`pg_dump`を実行します。\<dump_file\>には出力先ダンプファイル名を、\<database\>にはバックアップ対象データベース名を指定してください。`pg_dump`実行前にPGOPTIONS 環境変数でencrypt.enableパラメータをoffにすることでユーザデータを暗号化したままの状態でバックアップすることが可能です。
 
-    $ PGOPTIONS="-c encrypt.enable=off" pg_dump -f <dump_file> -Fc <database>
-
+```
+$ PGOPTIONS="-c encrypt.enable=off" pg_dump -f <dump_file> -Fc <database>
+```
 
 ### ダンプファイルからリストアリストを作成
-ダンプファイルには旧バージョンの透過的暗号化機能への設定が含まれているため、正しくバージョンアップができません。 そこで、旧バージョンの透過的暗号化機能への設定を除いたユーザデータのみをリストアする為のリストアリストを作成します。以下の手順を用いて作成してください。\<\>でくくられた各変数の意味は以下になります。<p></p>
+ダンプファイルには旧バージョンの透過的暗号化機能への設定が含まれているため、正しくバージョンアップができません。 そこで、旧バージョンの透過的暗号化機能への設定を除いたユーザデータのみをリストアする為のリストアリストを作成します。以下の手順を用いて作成してください。\<\>でくくられた各変数の意味は以下になります。
+
+
 * \<dumplist_file\> : ダンプファイルに含まれている情報リストの出力先
 * \<database\> : バックアップしたデータベース名
 * \<tdeoperator_list_file\> : 透過的暗号化機能のオペレータ情報の出力先
 * \<restorelist_file\> : ダンプファイルに含まれている情報リストから透過的暗号化機能を除いたリストの出力先
 * \<old_version\> : 旧バージョンのTransparent Data Encryption for PostgreSQLのバージョン番号
 
-<p></p>
 
-    $ pg_restore -l <dump_file> > <dumplist_file>
-    $ psql -F ' ' -d <database>  << EOF | grep -E [0-9]+ > <tdeoperator_list_file>
-      \t
-      \a
-      SELECT a.oid, 'OPERATOR', c.nspname , oprname, rolname
-      FROM   pg_operator a JOIN pg_authid b    ON a.oprowner=b.oid
-                           JOIN pg_namespace c ON  c.oid=a.oprnamespace
-      WHERE  a.oprcode in (select oid from pg_proc where probin like '%data_encryption.so');
-      EOF
-
+```
+$ pg_restore -l <dump_file> > <dumplist_file>
+$ psql -F ' ' -d <database>  << EOF | grep -E [0-9]+ > <tdeoperator_list_file>
+\t
+\a
+SELECT a.oid, 'OPERATOR', c.nspname , oprname, rolname
+  FROM pg_operator a JOIN pg_authid b    ON a.oprowner=b.oid
+                     JOIN pg_namespace c ON  c.oid=a.oprnamespace
+ WHERE a.oprcode in (select oid from pg_proc where probin like '%data_encryption.so');
+EOF
+```
 
 ### Transparent Data Encryption 旧バージョンのアンインストール
 セットアップスクリプトファイルを実行して、旧バージョンの透過的暗号化機能を無効化します。
 
-    $ sh $TDEHOME/SOURCES/bin/cipher_setup.sh $PGHOME
-    Transparent data encryption feature setup script
-    Please select from the setup menu below
-    Transparent data encryption feature setup menu
-    1: activate  the transparent data encryption feature
-    2: inactivate the transparent data encryption feature
-    select menu [1 - 2] > 2
-    Please enter database server port to connect : <port_number>
-    Please enter database user name to connect : <user_name>
-    Please enter password for authentication : <password>
-    Please enter database name to connect : <database>
-    INFO: The transparent data encryption feature has been inactivated
-
+```
+$ sh $TDEHOME/SOURCES/bin/cipher_setup.sh $PGHOME
+Transparent data encryption feature setup script
+Please select from the setup menu below
+Transparent data encryption feature setup menu
+1: activate  the transparent data encryption feature
+2: inactivate the transparent data encryption feature
+select menu [1 - 2] > 2
+Please enter database server port to connect : <port_number>
+Please enter database user name to connect : <user_name>
+Please enter password for authentication : <password>
+Please enter database name to connect : <database>
+INFO: The transparent data encryption feature has been inactivated
+```
 
 ### 古いデータベースを削除
 バックアップが終わったデータベースを削除してください。
 
-    $ dropdb <database>
+```
+$ dropdb <database>
+```
 
 ### 元の名前のデータベースを作成
 リストア対象のPostgreSQLに透過的暗号化機能用データベースを作成してください。
 
-    $ createdb <database>
-
+```
+$ createdb <database>
+```
 
 ### 旧バージョン透過的暗号化機能のライブラリファイルを削除
 
@@ -276,6 +426,149 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
     $ PGOPTIONS="-c encrypt.enable=off" pg_restore -d <new_database> -L <restorelist_file> -e <dump_file>
 
 
+## 旧バージョンからのアップグレード(Windows)
+旧バージョンの透過的暗号化機能のアップグレードにデータのマイグレーションが必要な場合、PostgreSQL の標準機能であるpg_dump/pg_restore コマンドを利用して、暗号化されたデータを旧バージョンで使用していたデータベースから新バージョンで使用するデータベースに移行します。
+
+以下に透過的暗号化機能のアップグレード手順を示します。
+
+- 注意事項 : 移行前には必ず$PGDATAディレクトリのファイルシステムレベルのバックアップ(物理バックアップ)を作成してください。
+
+### 旧バージョンのDBに対するpg_dumpコマンドによるダンプファイル取得
+以下のコマンド例を参考にし、対象のデータベースに対して`pg_dump`を実行します。\<dump_file\>には出力先ダンプファイル名を、\<database\>にはバックアップ対象データベース名を指定してください。`pg_dump`実行前にPGOPTIONS環境変数でencrypt.enableパラメータをoffにすることでユーザデータを暗号化したままの状態でバックアップすることが可能です。
+
+```
+CMD> set PGOPTIONS=-c encrypt.enable=off
+CMD> pg_dump -f <dump_file> -Fc <database>
+```
+
+### ダンプファイルからリストアリストを作成
+ダンプファイルには旧バージョンの透過的暗号化機能への設定が含まれているため、正しくバージョンアップができません。 そこで、旧バージョンの透過的暗号化機能への設定を除いたユーザデータのみをリストアする為のリストアリストを作成します。以下の手順を用いて作成してください。\<\>でくくられた各変数の意味は以下になります。
+
+* \<dumplist_file\> : ダンプファイルに含まれている情報リストの出力先
+* \<database\> : バックアップしたデータベース名
+* \<tdeoperator_list_file\> : 透過的暗号化機能のオペレータ情報の出力先
+* \<restorelist_file\> : ダンプファイルに含まれている情報リストから透過的暗号化機能を除いたリストの出力先
+* \<old_version\> : 旧バージョンのTransparent Data Encryption for PostgreSQLのバージョン番号
+* \<tdeoperator_sql\>：\<tdeoperator_list_file\>を作成するためのSQL文
+* \<tdeoperator_sql\>の内容：
+    ```
+    \t
+    \a
+    SELECT a.oid, 
+           'OPERATOR', 
+           c.nspname , 
+           regexp_replace(oprname, '\*','\*'),
+           rolname 
+      FROM pg_operator a 
+      JOIN pg_authid b 
+        ON a.oprowner=b.oid 
+      JOIN pg_namespace c 
+        ON c.oid=a.oprnamespace 
+     WHERE a.oprleft in (select oid from pg_type where typname like 'encrypt_%') 
+        or a.oprright in (select oid from pg_type where typname like 'encrypt_%') ;
+    ```
+
+```
+CMD> pg_restore -l <dump_file> > <dumplist_file>
+CMD> psql -d <database> -f  <tdeoperator_sql> -F " " | findstr /R [0-9] > <tdeoperator_list_file>
+```
+### Transparent Data Encryption 旧バージョンのアンインストール
+
+1. 「スタートメニュー」 > 「cipher_setup」の実行をクリックします。
+
+2. 「NEC TDE for PG Free Edition V1.2.1」画面が表示されます。以下の表を参考に各項目を入力し、「Inactivate TDE Feature」をクリックします。
+
+    | 項目 | 説明 | 入力例 |
+    |:-----|:-----|:-------|
+    | Database Port Number | ポート番号 | 5432 |
+    | Database Name | データベース名 | tdedb |
+    | Database User Name | スーパユーザ名 | postgres |
+    | Database User Password | スーパユーザのパスワード | ****** |
+    | PostgreSQL Install Folder | PostgreSQLがインストールされたフォルダパス | C:\Program Files\PostgreSQL\9.6 |
+
+3. 「Inactivate confirm」画面が表示されます。「はい」をクリックします。
+
+4. 入力した情報に問題が無ければ「Inactivate success」ダイアログが表示されます。表示されたメッセージを確認し、「OK」をクリックします。これで指定したデータベースに対して透過的暗号化機能が無効化されます。
+
+5. コントロールパネルプログラムと機能を選択し、プログラムと機能画面を起動します。
+
+6. Transparent Data Encryption for PostgreSQL Free Edition (PostgreSQL XX) を右クリックし、「アンインストール」をクリックします。
+    ※XXはPostgreSQLのメジャーバージョンです。
+
+7. プログラムと機能ダイアログが起動し、アンインストールを実行するか確認されるので「はい」を選択します。
+
+8. アンインストールの前に透過的暗号化機能を無効化したか確認するダイアログが表示されるので「はい」を選択します。
+
+9. 「アンインストールを続行します」と確認するダイアログが表示されるので「OK」をクリックします。
+
+10. セットアップを完了するためには再起動が必要なことを通知するダイアログが表示されるので「OK」をクリックします。
+
+11. 必要に応じて、再起動します。
+
+12. PostgreSQLの設定ファイル（postgresql.conf）のshared_preload_librariesパラメータにTransparent Data Encryption for PostgreSQLのダイナミックリンクライブラリdata_encryption.dllを削除、またはパラメータ自体をコメントアウトします。
+
+    ```
+    shared_preload_libraries = ''
+    ```
+
+13. 変更した設定を有効にするため、PostgreSQLを再起動します。
+    ```
+    CMD>sc stop postgresql-x64-9.6
+    CMD>sc start postgresql-x64-9.6
+    ```
+    
+    サービスとして登録していない場合は、pg_ctlコマンドを利用してPostgreSQLを再起動しています。
+    ```
+    CMD> pg_ctl restart
+    ```
+
+### 古いデータベースを削除
+バックアップが終わったデータベースを削除してください。
+
+```
+CMD> dropdb <database>
+```
+
+### データベースを作成
+リストア対象のPostgreSQLに透過的暗号化機能用データベースを作成してください。
+
+```
+CMD> createdb <database>
+```
+
+
+### Transparent Data Encryption 新バージョンのインストール
+新バージョンの透過的暗号化機能をインストールしてください。インストール手順については[インストール手順(Windows)](#インストール手順(Windows))を参考にしてください。
+
+
+### アップグレード前の暗号鍵を登録
+暗号化データを復号するためにアップグレード前の暗号鍵(パスフレーズ)を登録します。
+
+1. 「スタートメニュー」 > 「cipher_key_registの実行」をクリックします。
+
+2. 「NEC TDE for PG Free Edition V1.2.1 Cipher Key Regist」画面が表示されます。以下の表を参考に各項目を入力し、「Key Regist」をクリックします。
+
+| 項目 | 説明 | 入力例 |
+|:-----|:-----|:-------|
+| current cipher key | 現在の暗号鍵(パスフレーズ) | ****** |
+| new cipher key | 新しい暗号鍵(パスフレーズ) | ****** |
+| new cipher key algorithm | 利用する暗号化アルゴリズム | aes |
+| Database Port Number | ポート番号 | 5432 |
+| Database Name | データベース名 | tdedb |
+| Database User Name | スーパユーザ名 | postgres |
+| Database User Password | スーパユーザのパスワード | ****** |
+| PostgreSQL Install Folder | PostgreSQLがインストールされたフォルダパス | C:\Program Files\PostgreSQL\9.6 |
+
+### pg_restore コマンドによるダンプファイルのリストア
+以下のコマンド例を参考にし、対象DB に対してバックアップファイルをpg_restore を使用してリストアします。オプションなしでリストアを実行するとpublic スキーマに定義された新バージョンの透過的暗号化機能と競合してエラーが発生するため、2で作成したリストアリストを利用してリストアを実行してください。
+
+```
+CMD>findstr /V /G:installed_list_fe_<old_version>.txt <dumplist_file> > <restorelist_file_tmp>
+CMD>findstr /V /G:<tdeoperator_list_file> <restorelist_file_tmp> > <restorelist_file>
+CMD>set PGOPTIONS=-c encrypt.enable=off
+CMD>pg_restore -d <new_database> -L <restorelist_file> -e <dump_file>
+```
+
 ## 運用
 
 ### 暗号化データ型の列の宣言
@@ -288,8 +581,8 @@ cipher_setup.shスクリプトを実行しTDE機能をインストールしま�
 ENCRYPT_TEXT 型の列に対してTEXT 型以外の文字列型のデータを挿入する場合、明示的にTEXT型にキャストをする必要があります。また、ENCRYPT_TEXT 型に対するデータの挿入時に、ビット文字列定数(B'01'など)や数値定数(10 など)を指定することはできません。
 
 
-|   データ型名  |              概要              |
-|:-------------:|:------------------------------:|
+| データ型名    | 概要                           |
+| :-----------: | :----------------------------: |
 | ENCRYPT_TEXT  | 暗号/復号化されるTEXT型データ  |
 | ENCRYPT_BYTEA | 暗号/復号化されるBYTEA型データ |
 
@@ -308,10 +601,10 @@ ENCRYPT_TEXT 型の列に対してTEXT 型以外の文字列型のデータを�
 - 注意事項
  - **暗号鍵を更新する前に全てのユーザ接続を切断するか[セッション終了](#セッション終了)関数で全ての透過的暗号化セッションを終了してください。暗号鍵の更新中に挿入･更新した暗号化データ型のレコードは読めなくなる可能性があります。**
 
-| 暗号化アルゴリズム名 |             概要             | 暗号化後データサイズ(ENCRYPT_TIMESTAMP 以外) | 暗号化後データサイズ(ENCRYPT_TIMESTAMP)  |
-|:--------------------:|:----------------------------:|:--------------------------------------------:|:----------------------------------------:|
-| aes （Rijndael-128)        | AESで暗号化を行います。   | ( ( <元データサイズ> / 16 ) + 1 ) * 16 + 2 + < 長さ情報※>　※ 元データサイズが 111バイトまでは 1 バイト、112 バイト以上は 4 バイト となります。| 22 バイト もしくは 38 バイト |
-| bf （Blowfish)       | Blowfishで暗号化を行います。 | ( ( <元データサイズ> / 8 ) + 1 ) * 8 + 2 + < 長さ情報※>　※ 元データサイズが 119バイトまでは 1 バイト、120 バイト以上は 4 バイト となります。| 22 バイト もしくは 30 バイト |
+| 暗号化アルゴリズム名 | 概要                         | 暗号化後データサイズ                                                                                                                           |
+| :------------------: | :--------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------: |
+| aes （Rijndael-128)  | AESで暗号化を行います。      | ( ( <元データサイズ> / 16 ) + 1 ) * 16 + 2 + < 長さ情報※>　※ 元データサイズが 111バイトまでは 1 バイト、112 バイト以上は 4 バイト となります。 |
+| bf （Blowfish)       | Blowfishで暗号化を行います。 | ( ( <元データサイズ> / 8 ) + 1 ) * 8 + 2 + < 長さ情報※>　※ 元データサイズが 119バイトまでは 1 バイト、120 バイト以上は 4 バイト となります。   |
 
 #### 暗号鍵の長さ
 暗号化・復号に使用される暗号鍵の長さは一般的に長くなるほどセキュリティレベルは向上しますが、性能は遅くなります。
@@ -343,11 +636,11 @@ ENCRYPT_TEXT 型の列に対してTEXT 型以外の文字列型のデータを�
 暗号化データ型に対する演算子は、等価演算子のみを提供しています。暗号化データは、暗号化した状態では大小比較が正しく実施できないため、大小比較用の演算子は提供していませんが、TEXTやBYTEA型への暗黙的なキャストを利用することにより復号化してから比較を行います。なお、暗号化データ型の大小比較演算子が存在しないため、暗号化データ型の列をORDER BYやPARTITION BYの対象列に指定する際には、TEXTやBYTEAに明示的なキャストを行う必要があります。
 次に暗号化データ型との比較対応表を示します。
 
-|       比較対象      |                                 等価比較                                 |    大小比較                                                                           |
-|:-------------------:|:------------------------------------------------------------------------:|---------------------------------------------------------------------------------------|
-|    リテラル値       |    リテラル値を暗号化することにより暗号化データ型と比較します。    |    暗号化データ型を復号化することによりTEXTもしくはBYTEAとして比較します。            |
-|    TEXT or BYTEA    |    暗号化データ型を復号化することにより比較します。                      |    暗号化データ型を復号化することによりTEXTもしくはBYTEAとして比較します。            |
-|    暗号化列         |    暗号化データ型同士で比較します。                                |    暗号化データ型をそれぞれ復号化することによりTEXTもしくはBYTEAとして比較します。    |
+| 比較対象      | 等価比較                                                     | 大小比較                                                                        |
+| :-----------: | :----------------------------------------------------------: | ------------------------------------------------------------------------------- |
+| リテラル値    | リテラル値を暗号化することにより暗号化データ型と比較します。 | 暗号化データ型を復号化することによりTEXTもしくはBYTEAとして比較します。         |
+| TEXT or BYTEA | 暗号化データ型を復号化することにより比較します。             | 暗号化データ型を復号化することによりTEXTもしくはBYTEAとして比較します。         |
+| 暗号化列      | 暗号化データ型同士で比較します。                             | 暗号化データ型をそれぞれ復号化することによりTEXTもしくはBYTEAとして比較します。 |
 
 #### キャスト
 [比較方法](#比較方法)で示している通り、本ツールで提供する暗号化データ型との比較を実行するためには、キャストする必要があります。本ツールでは「ENCRYPT_TEXT」「ENCRYPT_BYTEA」から「TEXT」「BYTEA」へのキャストを提供します。また、「TEXT」「BYTEA」から「ENCRYPT_TEXT」「ENCRYPT_BYTEA」へのキャストも併せて提供します。暗黙的なキャストを使用することにより、アプリケーションなどはキャストを意識せずに、暗号化データ型との比較を行うことが可能です。
@@ -399,9 +692,9 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
 
 
 ## コマンドリファレンス
-|       コマンド名       |                            機能内容                            |
-|:------------------:|:--------------------------------------------------------------:|
-| [暗号鍵の登録・更新コマンド](#暗号鍵の登録・更新コマンド)  | 暗号鍵を登録または更新します。     |               
+| コマンド名                                                | 機能内容                       |
+| :-------------------------------------------------------: | :----------------------------: |
+| [暗号鍵の登録・更新コマンド](#暗号鍵の登録・更新コマンド) | 暗号鍵を登録または更新します。 |
 
 ### 暗号鍵の登録･更新コマンド
 
@@ -492,12 +785,12 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
 
 ## ファンクションリファレンス
 
-|       機能名       |                            機能内容                            |
-|:------------------:|:--------------------------------------------------------------:|
-| [ログ出力無効化](#ログ出力無効化)  | ログへの暗号鍵情報出力を抑制します。                           |
-| [セッション開始](#セッション開始)  | 透過的暗号化に使用する暗号鍵情報をセッションに設定します。     |
-| [ログ出力有効化](#ログ出力有効化)  | 「ログ出力無効化」により変更されたログ出力設定を元に戻します。 |
-| [セッション終了](#セッション終了)  | 透過的暗号化に使用する暗号鍵情報をセッションからクリアします。 |
+| 機能名                                    | 機能内容                                                       |
+| :---------------------------------------: | :------------------------------------------------------------: |
+| [ログ出力無効化](#ログ出力無効化)         | ログへの暗号鍵情報出力を抑制します。                           |
+| [セッション開始](#セッション開始)         | 透過的暗号化に使用する暗号鍵情報をセッションに設定します。     |
+| [ログ出力有効化](#ログ出力有効化)         | 「ログ出力無効化」により変更されたログ出力設定を元に戻します。 |
+| [セッション終了](#セッション終了)         | 透過的暗号化に使用する暗号鍵情報をセッションからクリアします。 |
 | [暗号鍵バックアップ](#暗号鍵バックアップ) | 鍵管理機能で管理している暗号鍵情報をバックアップします。       |
 
 
@@ -883,7 +1176,38 @@ PostgreSQLのスーパユーザ権限
     
     暗号化データ型と比較するリテラル文字列は暗号化されずに保存されますのでご注意ください。
 
+- **透過的暗号化機能におけるサポート対象外のPostgreSQLの機能**
+    - ロジカルデコーディング
+    Windows版TDEforPGではサポート対象外です。Linux版ではサポートしますが、PostgreSQL 10.3までPostgreSQLの不具合により'cache lookup failed for type' エラーが発生する可能性があります。既に修正パッチがコミュニティにコミットされておりPostgreSQL 10.4以降では本エラーは発生しません。
+    - バックグラウンドワーカプロセス
+    - サーバプログラミングインタフェース
+    - バイナリ書式モード
+    - パラレルクエリ（PostgreSQL 9.6以降）
+    - CREATE STATISTICS（PostgreSQL 10以降）
+    - 宣言的Partitioning（PostgreSQL 10以降）
+
+- **透過的暗号化機能におけるサポート対象外のPostgreSQLのcontribパッケージ**
+    - citext
+    - fuzzystrmatch
+
+- **サポート対象外のPostgreSQLの手続き言語**
+    - PL/Tcl
+    - PL/Perl
+    - PL/Python
+
 ## リリースノート
+### release V1.2.1.0
+ リリース日：2018-07-10
+
+#### 本リリースの変更点は以下になります。
+ - 利用可能環境にWindows Server 2012, Windows Server 2012R2, Windows Server 2016を追加しました。
+ - 利用可能バージョンにPostgreSQL9.6, PostgreSQL 10を追加しました。
+ - AESによる暗号化および復号の高速化を目的としたCPUの命令セットAES-NIに対応しました。
+ - 暗号化データ型の性能が向上されました。
+
+#### V1.2.1.0へのマイグレーション
+- pg_dump, pg_restoreを利用したデータマイグレーションが必要です。詳細の手順はwikiのマニュアルまたはUPGRADE-GUIDE.TXTを参照してください。
+
 ### release V1.1.2.0
  リリース日：2017-03-10
 
