@@ -44,8 +44,8 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 ## 目次
 - [稼働環境](#稼働環境)
-- [インストール手順(Linux)](#インストール手順\(Linux\))
-- [インストール手順(Windows)](#インストール手順\(Windows\))
+- [Linux版インストール手順](#Linux版インストール手順)
+- [Windows版インストール手順](#Windows版インストール手順)
 - [旧バージョンからのアップグレード(Linux)](#旧バージョンからのアップグレード(Linux))
 - [旧バージョンからのアップグレード(Windows)](#旧バージョンからのアップグレード(Windows))
 - [運用](#運用)
@@ -70,7 +70,7 @@ Transparent Data Encryption for PostgreSQL Free Editionを利用するために`
 - Red Hat Enterprise Linux 7.1
 - Windows Server 2012, 2012R2, 2016
 
-## インストール手順\(Linux\)
+## Linux版インストール手順
 PostgreSQL 9.6をベースにLinux版Transparent Data Encryption for PostgreSQL Free Editionの
 インストール手順を紹介します。
 
