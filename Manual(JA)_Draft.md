@@ -44,10 +44,10 @@ PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 ## 目次
 - [稼働環境](#稼働環境)
-- [Linux版インストール手順](#Linux版インストール手順)
-- [Windows版インストール手順](#Windows版インストール手順)
-- [旧バージョンからのアップグレード(Linux)](#旧バージョンからのアップグレード(Linux))
-- [旧バージョンからのアップグレード(Windows)](#旧バージョンからのアップグレード(Windows))
+- [Linux版インストール手順](#linux版インストール手順)
+- [Windows版インストール手順](#windows版インストール手順)
+- [Linux版旧バージョンからのアップグレード](#linux版旧バージョンからのアップグレード)
+- [Windows版旧バージョンからのアップグレード](#windows版旧バージョンからのアップグレード)
 - [運用](#運用)
 - [コマンドリファレンス](#コマンドリファレンス)
 - [ファンクションリファレンス](#ファンクションリファレンス)
@@ -230,7 +230,7 @@ Please enter password for authentication : <password>
 Please enter database name to connect : <db_name>
 ```
 
-## インストール手順\(Windows\)
+## Windows版インストール手順
 本書ではPostgreSQL 9.6をベースにインストール手順を紹介します。
 
 ### ソースコードからインストールする場合
@@ -334,7 +334,7 @@ CMD>pg_ctl restart
 4. 入力した情報に問題が無ければActivate successダイアログが表示されます。表示されたメッセージを確認し、OKをクリックします。これで指定したデータベースに対して透過的暗号化機能が有効化されます。
 
 
-## 旧バージョンからのアップグレード(Linux)
+## Linux版旧バージョンからのアップグレード
 旧バージョンの透過的暗号化機能のアップグレードにデータのマイグレーションが必要な場合は、PostgreSQL の標準機能であるpg_dump/pg_restore コマンドを利用して、暗号化されたデータを旧バージョンで使用していたデータベースから新バージョンで使用するデータベースに移行してください。
 
 以下に透過的暗号化機能のアップグレード手順を示します。
@@ -426,7 +426,7 @@ $ createdb <database>
     $ PGOPTIONS="-c encrypt.enable=off" pg_restore -d <new_database> -L <restorelist_file> -e <dump_file>
 
 
-## 旧バージョンからのアップグレード(Windows)
+## Windows版旧バージョンからのアップグレード
 旧バージョンの透過的暗号化機能のアップグレードにデータのマイグレーションが必要な場合、PostgreSQL の標準機能であるpg_dump/pg_restore コマンドを利用して、暗号化されたデータを旧バージョンで使用していたデータベースから新バージョンで使用するデータベースに移行します。
 
 以下に透過的暗号化機能のアップグレード手順を示します。
