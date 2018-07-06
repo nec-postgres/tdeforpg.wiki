@@ -128,7 +128,6 @@ $ gmake
 $ gmake install
 $ pg_ctl start
 $ psql -c "CREATE EXTENSION pgcrypto;"
-$ psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
 ```
 
 ##### AES-NI対応のpgcryptoを利用する場合
@@ -136,21 +135,16 @@ PostgreSQL 9.5、9.6に同梱されているpgcryptoはAES-NIをサポートし�
 PostgreSQL 9.5、9.6でAES-NI対応したpgcryptoを利用したい場合は、以下の手順でAES-NI対応のpgcryptoをインストールします。なお、pgcryptoが既にインストールされている場合は、後述の手順を実施後、以下の手順を実施します。 
 
 ```
-$ ls -l ${PGHOME}/lib/pgcrypto.so*
-$ cp -ip ${PGHOME}/lib/pgcrypto.so ${PGHOME}/lib/pgcrypto.so_orig
-$ ls -l ${PGHOME}/lib/pgcrypto.so*
 $ cp -ip ${TDEHOME}/SOURCES/data_encryption/96/libpgcrypto96.so.1.2.1.0 \
 > ${PGHOME}/lib/pgcrypto.so
 $ pg_ctl start
 $ psql -c "CREATE EXTENSION pgcrypto;"
-$ psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
 ```
 
 pgcryptoが既にインストールされている場合は、前述の手順の前に以下の手順を実行します。
+
 ```
 $ psql -c "DROP EXTENSION pgcrypto;"
-$ psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
-$ pg_ctl stop
 ```
 
 #### Transparent Data Encryption for PostgreSQLのビルド
@@ -252,21 +246,15 @@ PostgreSQL 9.5、9.6に同梱されているpgcryptoはAES-NIをサポートし�
 PostgreSQL 9.5、9.6でAES-NI対応したpgcryptoを利用したい場合は、以下の手順でAES-NI対応のpgcryptoをインストールします。なお、pgcryptoが既にインストールされている場合は、後述の手順を実施後、以下の手順を実施します。 
 
 ```
-$ ls -l ${PGHOME}/lib/pgcrypto.so*
-$ cp -ip ${PGHOME}/lib/pgcrypto.so ${PGHOME}/lib/pgcrypto.so_orig
-$ ls -l ${PGHOME}/lib/pgcrypto.so*
 $ cp -ip ${TDEHOME}/SOURCES/data_encryption/96/libpgcrypto96.so.1.2.1.0 \
 > ${PGHOME}/lib/pgcrypto.so
 $ pg_ctl start
 $ psql -c "CREATE EXTENSION pgcrypto;"
-$ psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
 ```
 
 pgcryptoが既にインストールされている場合は、前述の手順の前に以下の手順を実行します。
 ```
 $ psql -c "DROP EXTENSION pgcrypto;"
-$ psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
-$ pg_ctl stop
 ```
 
 #### PostgreSQLサーバにTDE機能をインストールする
@@ -380,21 +368,14 @@ PostgreSQL 9.5、9.6に同梱されているpgcryptoはAES-NIをサポートし�
 PostgreSQL 9.5、9.6でAES-NI対応したpgcryptoを利用したい場合は、以下の手順でAES-NI対応のpgcryptoをインストールします。なお、pgcryptoが既にインストールされている場合は、後述の手順を実施後、以下の手順を実施します。 
 
 ```
-CMD> dir "%PGHOME%\lib\pgcrypto.dll*"
-CMD> RENAME "%PGHOME%\lib\pgcrypto.dll" "%PGHOME%\lib\pgcrypto.dll_orig"
-CMD> dir "%PGHOME%\lib\pgcrypto.dll*"
 CMD> copy "%TDEHOME%\lib\pgcrypto.dll" "%PGHOME%\lib"
-CMD> dir "%PGHOME%\lib\pgcrypto.dll*"
 CMD> sc start postgresql-x64-9.6 # サービス登録していない場合は、pg_ctl start
 CMD> psql -c "CREATE EXTENSION pgcrypto;"
-CMD> psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
 ```
 
 pgcryptoが既にインストールされている場合は、前述の手順の前に以下の手順を実行します。
 ```
 CMD> psql -c "DROP EXTENSION pgcrypto;"
-CMD> psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
-CMD> sc stop postgresql-x64-9.6 # サービス登録していない場合は、pg_ctl stop
 ```
 
 #### PostgreSQLの設定ファイルの変更
@@ -549,8 +530,10 @@ $ sudo rm /usr/lib64/data_encryption.so
 ご確認ください。
 
 ```
-$ grep -v -f $TDEHOME/SOURCES/lib/upgrade/installed_list_fe_<old_version>.txt -f <tdeoperator_list_file> <dumplist_file> > <restorelist_file>
-$ PGOPTIONS="-c encrypt.enable=off" pg_restore -d <new_database> -L <restorelist_file> -e <dump_file>
+$ grep -v -f $TDEHOME/SOURCES/lib/upgrade/installed_list_fe_<old_version>.txt \
+> -f <tdeoperator_list_file> <dumplist_file> > <restorelist_file>
+$ PGOPTIONS="-c encrypt.enable=off" pg_restore -d <new_database> \
+> -L <restorelist_file> -e <dump_file>
 ```
 
 ### アップグレード前の暗号鍵を登録
@@ -618,7 +601,8 @@ CMD> pg_dump -f <dump_file> -Fc <database>
 
 ```
 CMD> pg_restore -l <dump_file> > <dumplist_file>
-CMD> psql -d <database> -f  <tdeoperator_sql> -F " " | findstr /R [0-9] > <tdeoperator_list_file>
+CMD> psql -d <database> -f  <tdeoperator_sql> -F " " | ^
+More? findstr /R [0-9] > <tdeoperator_list_file>
 ```
 ### Transparent Data Encryption 旧バージョンのアンインストール
 
@@ -711,8 +695,10 @@ CMD> createdb <database>
 以下のコマンド例を参考にし、対象DB に対してバックアップファイルをpg_restore を使用してリストアします。オプションなしでリストアを実行するとpublic スキーマに定義された新バージョンの透過的暗号化機能と競合してエラーが発生するため、2で作成したリストアリストを利用してリストアを実行してください。
 
 ```
-CMD>findstr /V /G:installed_list_fe_<old_version>.txt <dumplist_file> > <restorelist_file_tmp>
-CMD>findstr /V /G:<tdeoperator_list_file> <restorelist_file_tmp> > <restorelist_file>
+CMD>findstr /V /G:installed_list_fe_<old_version>.txt ^
+More? <dumplist_file> > <restorelist_file_tmp>
+CMD>findstr /V /G:<tdeoperator_list_file> ^
+More? <restorelist_file_tmp> > <restorelist_file>
 CMD>set PGOPTIONS=-c encrypt.enable=off
 CMD>pg_restore -d <new_database> -L <restorelist_file> -e <dump_file>
 ```
@@ -824,9 +810,9 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
 
     $ PGOPTIONS="-c encrypt.enable=off" pg_dump -f <dump file> -Fc <database>
 
-- 注意事項
- - pg_dumpを利用して特定のテーブルのみをバックアップする場合は、cipher_key_tableも同時バックアップしてください。
- - pg_dumpを利用して暗号化されたデータを含むデータベースをバックアップするときは、[セッション開始](#セッション開始)を実行することができないため、暗号化されたデータを復号してバックアップすることは出来ません。
+**【注意事項】**
+- pg_dumpを利用して特定のテーブルのみをバックアップする場合は、cipher_key_tableも同時バックアップしてください。
+- pg_dumpを利用して暗号化されたデータを含むデータベースをバックアップするときは、[セッション開始](#セッション開始)を実行することができないため、暗号化されたデータを復号してバックアップすることは出来ません。
 
 #### pg_restoreを利用したダのリストア
 
@@ -874,7 +860,8 @@ Transparent Data Encryption for PostgreSQLが提供するコマンドやファ�
 
 
 #### 注意事項
-**暗号鍵を更新する前に全てのユーザ接続を切断するか[セッション終了](#セッション終了)関数で全ての透過的暗号化セッションを終了してください。暗号鍵の更新中に挿入･更新した暗号化データ型のレコードは読めなくなる可能性があります。**
+- **暗号鍵を更新する前に全てのユーザ接続を切断するか[セッション終了](#セッション終了)関数で全ての透過的暗号化セッションを終了してください。暗号鍵の更新中に挿入･更新した暗号化データ型のレコードは読めなくなる可能性があります。**
+
 
 #### 実行例
 
