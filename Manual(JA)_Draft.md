@@ -120,8 +120,15 @@ Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをイ
 
 ※ AES-NIの利用には条件があります。詳細は[AES-NIの利用条件](##AES-NIの利用条件)をご確認ください。
 
+なお、pgcryptoがインストールされているか次のコマンドで確認することが可能です。
+
+```
+$ psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
+```
+
 ##### PostgreSQLのソースコードに同梱されたpgcryptoを利用する場合
 既にインストールしている場合は、 このステップをスキップします。
+
 ```
 $ cd ${PGSRC}/contrib/pgcrypto
 $ gmake
@@ -231,6 +238,13 @@ Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをイ
 - PostgreSQL 9.5、 9.6でAES-NI対応のpgcryptoを利用する場合
         
     ※ AES-NIの利用には前提条件があります。詳細は[AES-NIの利用条件](##AES-NIの利用条件)をご確認ください。
+
+なお、pgcryptoが既にインストールされている場合は、前述の手順の前に以下の手順を実行します。
+
+```
+$ psql -c "DROP EXTENSION pgcrypto;"
+```
+
 
 ##### contrib パッケージのpgcryptoを利用する場合
  既にインストールしている場合は、 このステップをスキップします。
@@ -355,6 +369,12 @@ Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをイ
 - PostgreSQL 9.5、 9.6でAES-NI対応のpgcryptoを利用する場合
         
     ※ AES-NIの利用には前提条件があります。詳細は[AES-NIの利用条件](##AES-NIの利用条件)をご確認ください。
+
+なお、pgcryptoがインストールされているか次のコマンドで確認することが可能です。
+
+```
+$ psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
+```
 
 ##### コミュニティ推奨Windowsインストーラのpgcryptoを利用する場合
 既にインストールしている場合は、 このステップをスキップします。
