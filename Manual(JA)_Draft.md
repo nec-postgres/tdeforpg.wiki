@@ -123,7 +123,7 @@ Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをイ
 なお、pgcryptoがインストールされているか次のコマンドで確認することが可能です。
 
 ```
-$ psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
+$ psql -c "SELECT * FROM pg_extension;"
 ```
 
 ##### PostgreSQLのソースコードに同梱されたpgcryptoを利用する場合
@@ -239,10 +239,10 @@ Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをイ
         
     ※ AES-NIの利用には前提条件があります。詳細は[AES-NIの利用条件](##AES-NIの利用条件)をご確認ください。
 
-なお、pgcryptoが既にインストールされている場合は、前述の手順の前に以下の手順を実行します。
+なお、pgcryptoがインストールされているか次のコマンドで確認することが可能です。
 
 ```
-$ psql -c "DROP EXTENSION pgcrypto;"
+$ psql -c "SELECT * FROM pg_extension;"
 ```
 
 
@@ -373,7 +373,7 @@ Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをイ
 なお、pgcryptoがインストールされているか次のコマンドで確認することが可能です。
 
 ```
-$ psql -c "SELECT * FROM pg_available_extensions WHERE name = 'pgcrypto';"
+$ psql -c "SELECT * FROM pg_extension;"
 ```
 
 ##### コミュニティ推奨Windowsインストーラのpgcryptoを利用する場合
