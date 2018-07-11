@@ -354,13 +354,15 @@ CMD> set PGPASSWORD=******
     * Transparent Data Encryption for PostgreSQLバージョン：
         表記形式はX_Y_Zです。X_Yはメジャーバージョン、Zはマイナーバージョンを示します。
 
-2.  「Transparent Data Encryption for PostgreSQL Enterprise Edition (PostgreSQL XX)用のInstallShieldウィザードへようこそ」画面が表示されますので、「次へ」をクリックします。
+2.  「Transparent Data Encryption for PostgreSQL Enterprise Edition (PostgreSQL XX)用のInstallShieldウィザードへようこそ」画面が表示されますので、「次へ」をクリックします。  
+    ![TDEforPG_Install_Start](https://github.com/nec-postgres/tdeforpg/blob/master/docs/images/install1_start_FE.png)
 
 3.  「インストール先のフォルダー」画面が表示されます。変更する場合は「変更」をクリックしてフォルダを指定し、「次へ」をクリックします。
 
 4.  「プログラムをインストールする準備ができました」画面が表示されますので、「インストール」をクリックしてインストールを開始します。
 
-5.  「InstallShield ウィザードを完了しました」画面が表示されます。完了をクリックします。
+5.  「InstallShield ウィザードを完了しました」画面が表示されます。完了をクリックします。  
+    ![TDEforPG_Install_Finish](https://github.com/nec-postgres/tdeforpg/blob/master/docs/images/install4_finish_FE.png)
 
 #### pgcryptoのインストール
 Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをインストールします。
@@ -419,9 +421,10 @@ CMD>pg_ctl restart
 
 #### 透過的暗号化機能を対話型で有効化
 
-1. 「スタートメニュー」 > 「cipher_setup」の実行をクリックします。
+1. 「スタートメニュー」 > 「cipher_setupの実行」をクリックします。
 
-2. 「NEC TDE for PG Free Edition V1.2.1」画面が表示されます。以下の表を参考に各項目を入力し、「Activate TDE Feature」をクリックします。
+2. 「NEC TDE for PG Free Edition V1.2.1」画面が表示されます。以下の表を参考に各項目を入力し、「Activate TDE Feature」をクリックします。  
+    ![TDEforPG_cipher_setup](https://github.com/nec-postgres/tdeforpg/blob/master/docs/images/cipher_setup_FE.png)
 
 | 項目                      | 説明                                       | 入力例                          |
 | :------------------------ | :----------------------------------------- | :------------------------------ |
@@ -698,7 +701,8 @@ CMD> createdb <database>
 
 1. 「スタートメニュー」 > 「cipher_key_registの実行」をクリックします。
 
-2. 「NEC TDE for PG Free Edition V1.2.1 Cipher Key Regist」画面が表示されます。以下の表を参考に各項目を入力し、「Key Regist」をクリックします。
+2. 「NEC TDE for PG Free Edition V1.2.1 Cipher Key Regist」画面が表示されます。以下の表を参考に各項目を入力し、「Key Regist」をクリックします。    
+    ![TDEforPG_pgtde_regist](https://github.com/nec-postgres/tdeforpg/blob/master/docs/images/pgtde_regist_FE.png)
 
 | 項目                      | 説明                                       | 入力例                          |
 | :------------------------ | :----------------------------------------- | :------------------------------ |
