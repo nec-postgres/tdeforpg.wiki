@@ -118,7 +118,7 @@ Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをイ
 - PostgreSQLのソースコードに同梱されたpgcryptoを利用する場合
 - PostgreSQL 9.5、 9.6でAES-NI対応のpgcryptoを利用する場合
 
-※ AES-NIの利用には条件があります。詳細は[AES-NIの利用条件](##aes-niの利用条件)をご確認ください。
+※ AES-NIの利用には条件があります。詳細は[AES-NIの利用条件](#aes-niの利用条件)をご確認ください。
 
 なお、pgcryptoがインストールされているか次のコマンドで確認することが可能です。
 
