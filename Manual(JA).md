@@ -5,7 +5,7 @@ Transparent Data Encryption for PostgreSQLはPostgreSQL専用の暗号化ツー�
 ## License
 Transparent Data Encryption for PostgreSQL Free Edition
 
-Copyright (c) 2017-2018 NEC Corporation
+Copyright (c) 2015-2018 NEC Corporation
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -237,7 +237,7 @@ Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをイ
 - contrib パッケージのpgcryptoを利用する場合
 - PostgreSQL 9.5、 9.6でAES-NI対応のpgcryptoを利用する場合
         
-    ※ AES-NIの利用には前提条件があります。詳細は[AES-NIの利用条件](##aes-niの利用条件)をご確認ください。
+    ※ AES-NIの利用には前提条件があります。詳細は[AES-NIの利用条件](#aes-niの利用条件)をご確認ください。
 
 なお、pgcryptoがインストールされているか次のコマンドで確認することが可能です。
 
@@ -370,7 +370,7 @@ Transparent Data Encryption for PostgreSQLを利用するためにpgcryptoをイ
 - コミュニティ推奨Windowsインストーラのpgcryptoを利用する場合
 - PostgreSQL 9.5、 9.6でAES-NI対応のpgcryptoを利用する場合
         
-    ※ AES-NIの利用には前提条件があります。詳細は[AES-NIの利用条件](##aes-niの利用条件)をご確認ください。
+    ※ AES-NIの利用には前提条件があります。詳細は[AES-NIの利用条件](#aes-niの利用条件)をご確認ください。
 
 なお、pgcryptoがインストールされているか次のコマンドで確認することが可能です。
 
